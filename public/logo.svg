@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="装机必备软件合集 Logo">
+  <!-- 宣纸底板与朱砂印框 -->
+  <rect x="6" y="6" width="116" height="116" rx="10" fill="#F5EEE0" stroke="#9A4A3B" stroke-width="5"/>
+  <!-- 内圈泥金细线（呼应瑞士坐标栅格） -->
+  <rect x="14" y="14" width="100" height="100" rx="5" fill="none" stroke="#B28A45" stroke-width="1.25" stroke-opacity="0.55"/>
+
+  <!-- 2×2 Windows 装机工具箱核心矩阵 -->
+  <!-- 左上：深墨主模块 -->
+  <rect x="25" y="25" width="35" height="35" rx="4" fill="#24231D"/>
+  <rect x="33" y="33" width="10" height="10" rx="1.5" fill="#F5EEE0" fill-opacity="0.22"/>
+
+  <!-- 左下：深墨主模块 -->
+  <rect x="25" y="68" width="35" height="35" rx="4" fill="#24231D"/>
+  <path d="M34 86h17M34 93h11" stroke="#F5EEE0" stroke-width="2.6" stroke-linecap="square" stroke-opacity="0.72"/>
+
+  <!-- 右下：泥金校验模块（✓ 官方直达校验） -->
+  <rect x="68" y="68" width="35" height="35" rx="4" fill="#B28A45" fill-opacity="0.16" stroke="#B28A45" stroke-width="2.6"/>
+  <path d="M77.5 85.5l5.5 5.5 11.5-12" fill="none" stroke="#8C6730" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter"/>
+
+  <!-- 右上：朱砂安装模块（微跃错位 + 下载落箭） -->
+  <g transform="translate(2, -2)">
+    <rect x="68" y="25" width="35" height="35" rx="4" fill="#9A4A3B"/>
+    <path d="M85.5 33v13M79.5 41.5l6 6 6-6M78.5 52.5h14" fill="none" stroke="#FFFCF4" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+  </g>
+</svg>
