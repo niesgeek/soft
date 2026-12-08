@@ -324,34 +324,43 @@ export function AdminPage() {
   }, [catalog, filter]);
 
   return (
-    <>
-      <Header extra={<TextLink href="/">返回目录</TextLink>} />
-      <main className="shell admin-shell">
+    <div className="page-shell">
+      <Header
+        extra={
+          <TextLink href="/" className="btn btn-sm btn-outline">
+            ← 返回名录
+          </TextLink>
+        }
+      />
+      <main className="container admin-shell">
         {!authed ? (
           <form className="gate" onSubmit={onLogin}>
-            <p className="eyebrow">管理</p>
-            <h1>编辑这套装机目录</h1>
-            <p className="lede">密码只存在服务端的 ADMIN_PASSWORD 里，登录状态保存在当前标签页。</p>
-            <label>
-              管理密码
+            <p className="kicker">ADMINISTRATION · 目录维护</p>
+            <h1 className="gate-title">编辑这套装机目录</h1>
+            <p className="gate-lead">
+              管理口令仅校验服务端的 <code>ADMIN_PASSWORD</code>，会话令牌仅保存在当前浏览器标签页中。
+            </p>
+            <label className="field-label">
+              <span>管理密码</span>
               <input
                 type="password"
                 value={password}
                 autoComplete="current-password"
+                placeholder="输入后台管理密码…"
                 onChange={(event) => setPassword(event.target.value)}
                 required
               />
             </label>
             {error ? <p className="form-error">{error}</p> : null}
-            <button className="btn primary" type="submit" disabled={busy}>
-              {busy ? "正在核对…" : "进入后台"}
+            <button className="btn btn-primary" type="submit" disabled={busy}>
+              {busy ? "正在核对…" : "进入管理后台 →"}
             </button>
           </form>
         ) : null}
 
         {authed && !catalog ? (
-          <div className="empty">
-            <p>{error || "正在读取目录…"}</p>
+          <div className="state-box">
+            <p className="state-title">{error || "正在读取目录…"}</p>
           </div>
         ) : null}
 
@@ -359,18 +368,18 @@ export function AdminPage() {
           <>
             <div className="admin-top">
               <div>
-                <p className="eyebrow">后台</p>
-                <h1>分类和软件</h1>
+                <p className="kicker">CATALOG CONSOLE · 后台管理</p>
+                <h1 className="section-title">分类与软件条目</h1>
                 <p className="status">{storageText(meta.storage, meta.persistent)}</p>
                 {meta.warning ? <p className="warning">{meta.warning}</p> : null}
               </div>
               <div className="admin-actions">
-                <button type="button" className="btn ghost" onClick={() => void onExport()} disabled={busy}>
+                <button type="button" className="btn btn-sm btn-outline" onClick={() => void onExport()} disabled={busy}>
                   导出 JSON
                 </button>
                 <button
                   type="button"
-                  className="btn ghost"
+                  className="btn btn-sm btn-outline"
                   onClick={() => fileRef.current?.click()}
                   disabled={busy}
                 >
@@ -387,19 +396,19 @@ export function AdminPage() {
                     if (file) void onImport(file);
                   }}
                 />
-                <button type="button" className="btn ghost" onClick={() => void onReset()} disabled={busy}>
+                <button type="button" className="btn btn-sm btn-outline" onClick={() => void onReset()} disabled={busy}>
                   恢复初始数据
                 </button>
                 <button
                   type="button"
-                  className="btn ghost"
+                  className="btn btn-sm btn-ghost"
                   onClick={() => {
                     clearToken();
                     setAuthed(false);
                     setCatalog(null);
                   }}
                 >
-                  退出
+                  退出登录
                 </button>
               </div>
             </div>
@@ -411,7 +420,7 @@ export function AdminPage() {
                 <h2>分类</h2>
                 <button
                   type="button"
-                  className="btn primary"
+                  className="btn btn-sm btn-primary"
                   disabled={busy}
                   onClick={() =>
                     setCategoryDraft({
@@ -425,7 +434,7 @@ export function AdminPage() {
                     })
                   }
                 >
-                  新增分类
+                  + 新增分类
                 </button>
               </div>
               <div className="admin-list">
@@ -482,7 +491,7 @@ export function AdminPage() {
                   />
                   <button
                     type="button"
-                    className="btn primary"
+                    className="btn btn-sm btn-primary"
                     disabled={busy || catalog.categories.length === 0}
                     onClick={() =>
                       setSoftwareDraft({
@@ -500,7 +509,7 @@ export function AdminPage() {
                       })
                     }
                   >
-                    新增软件
+                    + 新增软件
                   </button>
                 </div>
               </div>
@@ -611,11 +620,11 @@ export function AdminPage() {
               在前台显示
             </label>
             <div className="modal-actions">
-              <button type="button" className="btn ghost" onClick={() => setCategoryDraft(null)}>
+              <button type="button" className="btn btn-outline" onClick={() => setCategoryDraft(null)}>
                 取消
               </button>
-              <button type="submit" className="btn primary" disabled={busy}>
-                保存
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                保存分类
               </button>
             </div>
           </form>
@@ -711,17 +720,17 @@ export function AdminPage() {
               在前台显示
             </label>
             <div className="modal-actions">
-              <button type="button" className="btn ghost" onClick={() => setSoftwareDraft(null)}>
+              <button type="button" className="btn btn-outline" onClick={() => setSoftwareDraft(null)}>
                 取消
               </button>
-              <button type="submit" className="btn primary" disabled={busy}>
-                保存
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                保存软件
               </button>
             </div>
           </form>
         </Modal>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -752,7 +761,7 @@ function Modal({
       <div className="modal-card">
         <div className="modal-head">
           <h2 id="modal-title">{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭">
+          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="关闭">
             ×
           </button>
         </div>

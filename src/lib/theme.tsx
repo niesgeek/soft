@@ -1,59 +1,89 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-type Theme = "light" | "dark";
+export type ResolvedTheme = "light" | "dark";
+export type ThemeChoice = "system" | "light" | "dark";
 
 type ThemeContextValue = {
-  theme: Theme;
-  toggleTheme: () => void;
+  theme: ResolvedTheme;
+  choice: ThemeChoice;
+  cycleTheme: () => void;
+  setThemeChoice: (choice: ThemeChoice) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "soft-theme";
 
-function systemTheme(): Theme {
+function systemTheme(): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function readTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark") return stored;
-  return systemTheme();
+function readChoice(): ThemeChoice {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === "light" || stored === "dark" || stored === "system") return stored;
+  } catch {
+    // ignore storage errors
+  }
+  return "system";
 }
 
-function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
+function resolveTheme(choice: ThemeChoice): ResolvedTheme {
+  return choice === "system" ? systemTheme() : choice;
+}
+
+function applyTheme(resolved: ResolvedTheme, choice: ThemeChoice): void {
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.themeChoice = choice;
+  document.documentElement.style.colorScheme = resolved;
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     "content",
-    theme === "dark" ? "#12110e" : "#f3efe6",
+    resolved === "dark" ? "#141413" : "#F5EEE0",
   );
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => readTheme());
+  const [choice, setChoice] = useState<ThemeChoice>(() => readChoice());
+  const [theme, setTheme] = useState<ResolvedTheme>(() => resolveTheme(readChoice()));
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    const resolved = resolveTheme(choice);
+    setTheme(resolved);
+    applyTheme(resolved, choice);
+  }, [choice]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
-      if (!localStorage.getItem(STORAGE_KEY)) setTheme(systemTheme());
+      if (choice === "system") {
+        const next = systemTheme();
+        setTheme(next);
+        applyTheme(next, "system");
+      }
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-  }, []);
+  }, [choice]);
 
-  const toggleTheme = () => {
-    setTheme((current) => {
-      const next = current === "dark" ? "light" : "dark";
+  const setThemeChoice = (next: ThemeChoice) => {
+    setChoice(next);
+    try {
       localStorage.setItem(STORAGE_KEY, next);
-      return next;
-    });
+    } catch {
+      // ignore storage errors
+    }
   };
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+  const cycleTheme = () => {
+    const order: ThemeChoice[] = ["system", "light", "dark"];
+    const next = order[(order.indexOf(choice) + 1) % order.length] ?? "system";
+    setThemeChoice(next);
+  };
+
+  return (
+    <ThemeContext.Provider value={{ theme, choice, cycleTheme, setThemeChoice }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {
