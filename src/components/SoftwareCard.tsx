@@ -91,7 +91,10 @@ export function SoftwareCard({
             className="card-title-link"
             onClick={() => onInspect(item)}
           >
-            {item.name}
+            <span className="card-title-icon" aria-hidden="true">
+              <Icon src={item.icon} name={item.name} />
+            </span>
+            <span className="card-title-text">{item.name}</span>
           </button>
         </h3>
 

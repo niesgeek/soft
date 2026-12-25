@@ -37,6 +37,7 @@ function loadDevPassword(): string | undefined {
 
 function fileStore(): CatalogStore {
   const file = path.resolve(".data/catalog.json");
+  const submissionsFile = path.resolve(".data/submissions.json");
   return {
     backend: "file",
     available: true,
@@ -47,6 +48,14 @@ function fileStore(): CatalogStore {
     async put(value: string) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, value);
+    },
+    async getSubmissions() {
+      if (!fs.existsSync(submissionsFile)) return null;
+      return fs.readFileSync(submissionsFile, "utf8");
+    },
+    async putSubmissions(value: string) {
+      fs.mkdirSync(path.dirname(submissionsFile), { recursive: true });
+      fs.writeFileSync(submissionsFile, value);
     },
   };
 }

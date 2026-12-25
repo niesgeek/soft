@@ -1,9 +1,10 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { slugify, TAGS } from "../../shared/catalog";
+import { slugify, TAGS, type SoftwareSubmission } from "../../shared/catalog";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { api } from "../lib/api";
 import { useCatalog } from "../lib/catalogStore";
-import { extractDomain } from "../lib/picks";
+import { countSoftware, extractDomain } from "../lib/picks";
 import { TextLink } from "../lib/router";
 
 const SUBMISSIONS_KEY = "soft-submissions";
@@ -19,6 +20,7 @@ type LocalSubmission = {
   tags: string[];
   description: string;
   icon: string;
+  cover?: string;
   note: string;
   createdAt: string;
 };
@@ -51,10 +53,6 @@ function isValidHttps(value: string): boolean {
   }
 }
 
-function generateReceipt(): string {
-  return `SB-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-}
-
 function toCatalogJson(item: LocalSubmission): string {
   const host = extractDomain(item.homepage || item.downloadUrl);
   const icon =
@@ -67,6 +65,7 @@ function toCatalogJson(item: LocalSubmission): string {
       description: item.description,
       categoryId: item.categoryId,
       icon,
+      ...(item.cover ? { cover: item.cover } : {}),
       downloadUrl: item.downloadUrl,
       homepage: item.homepage || item.downloadUrl,
       ...(item.tags.length > 0 ? { tags: item.tags } : {}),
@@ -89,9 +88,11 @@ export function SubmitPage() {
   const [tags, setTags] = useState<string[]>(["免费"]);
   const [description, setDescription] = useState("");
   const [icon, setIcon] = useState("");
+  const [cover, setCover] = useState("");
   const [note, setNote] = useState("");
   const [agree, setAgree] = useState(false);
   const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<LocalSubmission | null>(null);
   const [submissions, setSubmissions] = useState<LocalSubmission[]>(() => readSubmissions());
 
@@ -156,11 +157,16 @@ export function SubmitPage() {
       setFormError("图标地址需为 https:// 链接或站内路径，也可留空自动获取。");
       return;
     }
+    if (cover.trim() && !isValidHttps(cover) && !cover.trim().startsWith("/")) {
+      setFormError("封面截图地址需为 https:// 链接或站内路径，也可留空。");
+      return;
+    }
     setStep(3);
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     setFormError("");
     if (!agree) {
       setFormError("请先勾选确认链接为官方来源且同意收录原则。");
@@ -172,26 +178,51 @@ export function SubmitPage() {
       slugify(extractDomain(downloadUrl).split(".")[0] ?? "") ||
       `soft-${Date.now().toString(36)}`;
 
-    const entry: LocalSubmission = {
-      code: generateReceipt(),
-      name: cleanName,
-      slug: generatedSlug,
-      downloadUrl: downloadUrl.trim(),
-      homepage: homepage.trim(),
-      categoryId,
-      categoryName: selectedCategoryName,
-      tags,
-      description: description.trim(),
-      icon: icon.trim(),
-      note: note.trim(),
-      createdAt: new Date().toISOString(),
-    };
+    setSubmitting(true);
+    try {
+      const result = await api<{ submission: SoftwareSubmission }>("/api/submissions", {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify({
+          name: cleanName,
+          slug: generatedSlug,
+          downloadUrl: downloadUrl.trim(),
+          homepage: homepage.trim(),
+          categoryId,
+          tags,
+          description: description.trim(),
+          icon: icon.trim(),
+          cover: cover.trim(),
+          note: note.trim(),
+        }),
+      });
+      const saved = result.submission;
+      const entry: LocalSubmission = {
+        code: saved.code,
+        name: saved.name,
+        slug: saved.slug,
+        downloadUrl: saved.downloadUrl,
+        homepage: saved.homepage,
+        categoryId: saved.categoryId,
+        categoryName: selectedCategoryName,
+        tags: saved.tags ?? [],
+        description: saved.description,
+        icon: saved.icon,
+        ...(saved.cover ? { cover: saved.cover } : {}),
+        note: saved.note,
+        createdAt: saved.createdAt,
+      };
 
-    const next = [entry, ...submissions].slice(0, 30);
-    setSubmissions(next);
-    writeSubmissions(next);
-    setReceipt(entry);
-    notify(`提交成功 · 回执码 ${entry.code}`);
+      const next = [entry, ...submissions].slice(0, 30);
+      setSubmissions(next);
+      writeSubmissions(next);
+      setReceipt(entry);
+      notify(`已提交审核 · 回执码 ${entry.code}`);
+    } catch (reason) {
+      setFormError(reason instanceof Error ? reason.message : "提交失败，请稍后重试。");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function resetForm() {
@@ -203,6 +234,7 @@ export function SubmitPage() {
     setTags(["免费"]);
     setDescription("");
     setIcon("");
+    setCover("");
     setNote("");
     setAgree(false);
     setFormError("");
@@ -248,9 +280,9 @@ export function SubmitPage() {
                 <div className="submit-success">
                   <div className="notice">
                     <span className="kicker">提交回执 · {receipt.code}</span>
-                    <h2>已收到你的推荐：{receipt.name}</h2>
+                    <h2>已提交至管理员审核：{receipt.name}</h2>
                     <p>
-                      条目已暂存至本机提交列表。你可以复制下方符合本站格式的 JSON 条目，直接发送给维护者或在仓库提交 PR 快速合入。
+                      你的推荐已进入后台待审核队列，管理员核验官方源头并通过后将自动上架至软匣。你也可以复制下方标准 JSON 留存备份。
                     </p>
                   </div>
 
@@ -403,6 +435,18 @@ export function SubmitPage() {
                       </div>
 
                       <div className="field-row">
+                        <label htmlFor="sub-cover">封面截图地址（可选）</label>
+                        <input
+                          id="sub-cover"
+                          type="url"
+                          value={cover}
+                          onChange={(e) => setCover(e.target.value)}
+                          placeholder="https://…（可选，留空由管理员审核时补充）"
+                          maxLength={500}
+                        />
+                      </div>
+
+                      <div className="field-row">
                         <label htmlFor="sub-note">补充说明（可选）</label>
                         <textarea
                           id="sub-note"
@@ -456,16 +500,16 @@ export function SubmitPage() {
                       </label>
 
                       <div className="step-actions">
-                        <button type="button" className="btn ghost" onClick={() => setStep(2)}>
+                        <button type="button" className="btn ghost" onClick={() => setStep(2)} disabled={submitting}>
                           ← 返回修改
                         </button>
-                        <button type="submit" className="btn">
-                          确认提交软件
+                        <button type="submit" className="btn" disabled={submitting}>
+                          {submitting ? "正在提交审核…" : "确认提交审核"}
                         </button>
                       </div>
                       <p className="submit-footnote">
                         <small>
-                          提交后将生成回执码与标准条目 JSON，并保存在你的浏览器本地记录中。
+                          提交后将进入后台待审核队列，管理员核验通过后即可正式上架。
                         </small>
                       </p>
                     </div>
@@ -545,7 +589,7 @@ export function SubmitPage() {
       </main>
 
       <Footer
-        totalSoftware={catalog?.software.length ?? 0}
+        totalSoftware={countSoftware(catalog?.software)}
         totalCategories={catalog?.categories.length ?? 0}
       />
     </div>

@@ -1,4 +1,10 @@
-import type { Catalog, PublicCatalog, StorageKind } from "../../shared/catalog";
+import type {
+  Catalog,
+  PublicCatalog,
+  Software,
+  SoftwareSubmission,
+  StorageKind,
+} from "../../shared/catalog";
 
 const TOKEN_KEY = "soft-admin-token";
 
@@ -7,6 +13,16 @@ export type AdminPayload = {
   storage: StorageKind;
   persistent: boolean;
   warning?: string;
+};
+
+export type SubmissionsPayload = {
+  submissions: SoftwareSubmission[];
+  pendingCount: number;
+};
+
+export type ApproveSubmissionPayload = AdminPayload & {
+  submissions: SoftwareSubmission[];
+  software: Software;
 };
 
 export function getToken(): string | null {

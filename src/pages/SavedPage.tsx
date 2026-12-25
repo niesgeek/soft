@@ -3,6 +3,7 @@ import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { SoftwareCard } from "../components/SoftwareCard";
 import { useCatalog } from "../lib/catalogStore";
+import { countSoftware } from "../lib/picks";
 import { TextLink } from "../lib/router";
 
 export function SavedPage() {
@@ -131,7 +132,7 @@ export function SavedPage() {
       </main>
 
       <Footer
-        totalSoftware={catalog?.software.length ?? 0}
+        totalSoftware={countSoftware(catalog?.software)}
         totalCategories={catalog?.categories.length ?? 0}
       />
     </div>

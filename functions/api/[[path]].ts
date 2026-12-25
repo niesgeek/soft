@@ -13,6 +13,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       if (!kv) throw new Error("SOFTWARE_KV binding is missing");
       await kv.put("catalog", value);
     },
+    async getSubmissions() {
+      if (!kv) return null;
+      return (await kv.get("submissions")) ?? null;
+    },
+    async putSubmissions(value) {
+      if (!kv) throw new Error("SOFTWARE_KV binding is missing");
+      await kv.put("submissions", value);
+    },
   };
   return handleApi(context.request, {
     store,

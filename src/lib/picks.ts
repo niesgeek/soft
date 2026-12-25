@@ -2,6 +2,16 @@ import { isDirectDownload, type PublicSoftware } from "../../shared/catalog";
 
 export const PICKS_KEY = "soft-picks";
 export const LIGHTS_KEY = "soft-lights";
+export const NON_SOFTWARE_CATEGORY_IDS = new Set(["nav"]);
+
+export function countSoftware(items?: readonly PublicSoftware[]): number {
+  if (!items) return 0;
+  let total = 0;
+  for (const item of items) {
+    if (!NON_SOFTWARE_CATEGORY_IDS.has(item.categoryId)) total += 1;
+  }
+  return total;
+}
 
 export type SourceKind = "direct" | "repo" | "official";
 

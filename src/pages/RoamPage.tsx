@@ -4,7 +4,7 @@ import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { Icon } from "../components/Icon";
 import { useCatalog } from "../lib/catalogStore";
-import { classifySource, extractDomain } from "../lib/picks";
+import { classifySource, countSoftware, extractDomain } from "../lib/picks";
 import { TextLink } from "../lib/router";
 
 type RoamMode = "random" | "tag";
@@ -345,7 +345,7 @@ export function RoamPage() {
       </main>
 
       <Footer
-        totalSoftware={catalog?.software.length ?? 0}
+        totalSoftware={countSoftware(catalog?.software)}
         totalCategories={catalog?.categories.length ?? 0}
       />
     </div>

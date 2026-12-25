@@ -43,6 +43,45 @@ export type PublicCatalog = {
   updatedAt: string;
 };
 
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type SoftwareSubmission = {
+  id: string;
+  code: string;
+  name: string;
+  slug: string;
+  description: string;
+  categoryId: string;
+  icon: string;
+  cover?: string;
+  downloadUrl: string;
+  homepage: string;
+  tags?: string[];
+  note: string;
+  status: SubmissionStatus;
+  createdAt: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+  softwareId?: string;
+};
+
+export type SubmissionDraftInput = {
+  name: string;
+  slug: string;
+  description: string;
+  categoryId: string;
+  icon: string;
+  cover?: string;
+  downloadUrl: string;
+  homepage: string;
+  tags?: string[];
+  note: string;
+};
+
+export type ValidateSubmissionResult =
+  | { ok: true; submission: SubmissionDraftInput }
+  | { ok: false; errors: string[] };
+
 export type ValidateResult =
   | { ok: true; catalog: Catalog }
   | { ok: false; errors: string[] };
@@ -153,6 +192,133 @@ export function isDirectDownload(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function validateSubmissionInput(
+  input: unknown,
+  validCategoryIds: Set<string>,
+): ValidateSubmissionResult {
+  const errors: string[] = [];
+  if (!isRecord(input)) {
+    return { ok: false, errors: ["提交内容必须是 JSON 对象"] };
+  }
+
+  const name = readText(input.name, "软件名称", 1, LIMITS.name, errors);
+  const description = readText(input.description, "软件简介", 12, LIMITS.softwareDescription, errors);
+  const categoryId = readSlug(input.categoryId, "所属分类", errors);
+  if (categoryId && !validCategoryIds.has(categoryId)) {
+    errors.push("所选场景分类不存在");
+  }
+  const downloadUrl = readHttps(input.downloadUrl, "下载地址", errors);
+  const homepage = readOptionalHttps(input.homepage, "官方网站", errors);
+  const icon = readIcon(input.icon, "图标地址", errors);
+  const cover = readIcon(input.cover, "封面截图", errors);
+  const note =
+    input.note === undefined || input.note === null || input.note === ""
+      ? ""
+      : readText(input.note, "补充说明", 0, 300, errors);
+
+  const rawTags = input.tags ?? [];
+  const tags: string[] = [];
+  if (!Array.isArray(rawTags)) {
+    errors.push("软件标签格式无效");
+  } else {
+    for (const tag of rawTags) {
+      if (typeof tag === "string" && TAGS.includes(tag) && !tags.includes(tag)) {
+        tags.push(tag);
+      }
+    }
+  }
+
+  const rawSlug = typeof input.slug === "string" ? slugify(input.slug) : "";
+  let fallbackSlug = "";
+  if (!rawSlug && name) fallbackSlug = slugify(name);
+  if (!rawSlug && !fallbackSlug && downloadUrl) {
+    try {
+      fallbackSlug = slugify(new URL(downloadUrl).hostname.replace(/^www\./i, "").split(".")[0] ?? "");
+    } catch {
+      fallbackSlug = "";
+    }
+  }
+  const slug = rawSlug || fallbackSlug || `soft-${Date.now().toString(36)}`;
+
+  if (
+    errors.length > 0 ||
+    name === null ||
+    description === null ||
+    !categoryId ||
+    !downloadUrl ||
+    homepage === null ||
+    icon === null ||
+    cover === null ||
+    note === null
+  ) {
+    return { ok: false, errors };
+  }
+
+  return {
+    ok: true,
+    submission: {
+      name,
+      slug,
+      description,
+      categoryId,
+      icon,
+      ...(cover ? { cover } : {}),
+      downloadUrl,
+      homepage,
+      ...(tags.length > 0 ? { tags } : {}),
+      note,
+    },
+  };
+}
+
+export function validateSubmissionList(input: unknown): SoftwareSubmission[] {
+  if (!Array.isArray(input)) return [];
+  const list: SoftwareSubmission[] = [];
+  const seen = new Set<string>();
+  for (const item of input) {
+    if (!isRecord(item)) continue;
+    const id = typeof item.id === "string" ? item.id.trim() : "";
+    const code = typeof item.code === "string" ? item.code.trim() : "";
+    const name = typeof item.name === "string" ? item.name.trim() : "";
+    const slug = typeof item.slug === "string" ? item.slug.trim() : "";
+    const description = typeof item.description === "string" ? item.description.trim() : "";
+    const categoryId = typeof item.categoryId === "string" ? item.categoryId.trim() : "";
+    const downloadUrl = typeof item.downloadUrl === "string" ? item.downloadUrl.trim() : "";
+    const homepage = typeof item.homepage === "string" ? item.homepage.trim() : "";
+    const icon = typeof item.icon === "string" ? item.icon.trim() : "";
+    const cover = typeof item.cover === "string" ? item.cover.trim() : "";
+    const note = typeof item.note === "string" ? item.note.trim() : "";
+    const createdAt = typeof item.createdAt === "string" ? item.createdAt : "";
+    const status: SubmissionStatus =
+      item.status === "approved" || item.status === "rejected" ? item.status : "pending";
+    if (!id || seen.has(id) || !name || !downloadUrl || !categoryId) continue;
+    seen.add(id);
+    const tags = Array.isArray(item.tags)
+      ? item.tags.filter((t): t is string => typeof t === "string" && TAGS.includes(t))
+      : [];
+    list.push({
+      id,
+      code: code || id.slice(-6).toUpperCase(),
+      name,
+      slug: slug || slugify(name) || "software",
+      description,
+      categoryId,
+      icon,
+      ...(cover ? { cover } : {}),
+      downloadUrl,
+      homepage,
+      ...(tags.length > 0 ? { tags } : {}),
+      note,
+      status,
+      createdAt: createdAt || new Date(0).toISOString(),
+      ...(typeof item.reviewedAt === "string" && item.reviewedAt ? { reviewedAt: item.reviewedAt } : {}),
+      ...(typeof item.reviewNote === "string" && item.reviewNote ? { reviewNote: item.reviewNote } : {}),
+      ...(typeof item.softwareId === "string" && item.softwareId ? { softwareId: item.softwareId } : {}),
+    });
+  }
+  return list;
 }
 
 function readCategory(input: unknown, index: number, errors: string[]): Category | null {

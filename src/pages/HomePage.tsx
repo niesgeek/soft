@@ -6,6 +6,7 @@ import { HeroCanvas } from "../components/HeroCanvas";
 import { SoftwareCard } from "../components/SoftwareCard";
 import { FeaturedTypeIcon } from "../components/TypeIllustrations";
 import { useCatalog } from "../lib/catalogStore";
+import { countSoftware } from "../lib/picks";
 import { TextLink, useRouter } from "../lib/router";
 
 const HERO_FEATURED_SLUGS = ["system", "security", "browser", "office", "dev", "tools"];
@@ -107,7 +108,7 @@ export function HomePage() {
     return [...hot, ...rest].slice(0, 6);
   }, [catalog, featuredItems]);
 
-  const totalSoftware = catalog?.software.length ?? 0;
+  const totalSoftware = countSoftware(catalog?.software);
   const totalCategories = catalog?.categories.length ?? 0;
   const progressPct =
     totalSoftware > 0 ? Math.min(100, Math.round((validPickCount / Math.min(totalSoftware, 20)) * 100)) : 0;
@@ -149,7 +150,7 @@ export function HomePage() {
               <span className="field-hand-word">软匣</span>
             </h1>
             <p className="hero-sub">
-              收录 {totalSoftware || 95} 款精选常用软件与开源工具，按场景整理，拒绝捆绑下载器，每一款都直达官方源头。
+              收录 {totalSoftware || 91} 款精选常用软件与开源工具，按场景整理，拒绝捆绑下载器，每一款都直达官方源头。
             </p>
 
             <div className="field-discover">
@@ -309,7 +310,7 @@ export function HomePage() {
               <div className="spacer" />
               <div>
                 <p>
-                  已挑选 <b>{validPickCount}</b> 款 · 全库 {totalSoftware || 95} 款
+                  已挑选 <b>{validPickCount}</b> 款 · 全库 {totalSoftware || 91} 款
                 </p>
                 <div className="meter" aria-hidden="true">
                   <i style={{ width: `${Math.max(validPickCount > 0 ? 12 : 4, progressPct)}%` }} />

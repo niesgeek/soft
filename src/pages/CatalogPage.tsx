@@ -4,7 +4,7 @@ import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { SoftwareCard } from "../components/SoftwareCard";
 import { useCatalog } from "../lib/catalogStore";
-import { baseLightsFor, classifySource, extractDomain, type SourceKind } from "../lib/picks";
+import { baseLightsFor, classifySource, countSoftware, extractDomain, NON_SOFTWARE_CATEGORY_IDS, type SourceKind } from "../lib/picks";
 import { TextLink, useRouter } from "../lib/router";
 
 type SortMode = "grouped" | "diverse" | "rank" | "title";
@@ -323,7 +323,13 @@ export function CatalogPage() {
           </nav>
 
           <div className="section-line">
-            <h2>{catalog ? `${filteredList.length} 款软件` : "正在读取软件库…"}</h2>
+            <h2>
+              {!catalog
+                ? "正在读取软件库…"
+                : category === "nav" || (countSoftware(filteredList) === 0 && filteredList.length > 0)
+                  ? `${filteredList.length} 项导航与合集`
+                  : `${countSoftware(filteredList)} 款软件`}
+            </h2>
             <span className="section-line-actions">
               <button
                 type="button"
@@ -382,7 +388,9 @@ export function CatalogPage() {
                       <h3 id={`cat-${group.category.slug}`}>{group.category.name}</h3>
                       <p>{group.category.description}</p>
                     </div>
-                    <span className="group-count">{group.items.length} 款</span>
+                    <span className="group-count">
+                      {group.items.length} {NON_SOFTWARE_CATEGORY_IDS.has(group.category.id) ? "项" : "款"}
+                    </span>
                   </div>
                   <ul className="work-grid">
                     {group.items.map((item) => (
@@ -423,7 +431,7 @@ export function CatalogPage() {
       </main>
 
       <Footer
-        totalSoftware={catalog?.software.length ?? 0}
+        totalSoftware={countSoftware(catalog?.software)}
         totalCategories={catalog?.categories.length ?? 0}
       />
     </div>

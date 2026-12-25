@@ -1,8 +1,15 @@
 import { getSeedCatalog, upgradeLegacyCatalog } from "../shared/seed";
 import {
+  RECOMMENDATIONS,
+  TAGS,
+  slugify,
   toPublicCatalog,
   validateCatalog,
+  validateSubmissionInput,
+  validateSubmissionList,
   type Catalog,
+  type Software,
+  type SoftwareSubmission,
   type StorageKind,
 } from "../shared/catalog";
 
@@ -11,6 +18,8 @@ export type CatalogStore = {
   available: boolean;
   get(): Promise<string | null>;
   put(value: string): Promise<void>;
+  getSubmissions(): Promise<string | null>;
+  putSubmissions(value: string): Promise<void>;
 };
 
 export type ApiDeps = {
@@ -20,9 +29,11 @@ export type ApiDeps = {
 
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 const BODY_LIMIT = 512 * 1024;
+const MAX_SUBMISSIONS = 200;
 const encoder = new TextEncoder();
 
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const submitAttempts = new Map<string, { count: number; resetAt: number }>();
 
 export class HttpError extends Error {
   constructor(
@@ -74,12 +85,36 @@ async function route(path: string, request: Request, deps: ApiDeps): Promise<Res
       "cache-control": "no-store",
     });
   }
+  if (path === "/api/submissions" && request.method === "POST") {
+    return createSubmission(request, deps);
+  }
   if (path === "/api/admin/session" && request.method === "POST") {
     return createSession(request, deps);
   }
   if (path === "/api/admin/catalog" && request.method === "GET") {
     await assertAdmin(request, deps);
     return json(await loadCatalog(deps.store), 200, { "cache-control": "no-store" });
+  }
+  if (path === "/api/admin/submissions" && request.method === "GET") {
+    await assertAdmin(request, deps);
+    const submissions = await loadSubmissions(deps.store);
+    const pendingCount = submissions.filter((item) => item.status === "pending").length;
+    return json({ submissions, pendingCount }, 200, { "cache-control": "no-store" });
+  }
+  const approveMatch = /^\/api\/admin\/submissions\/([^/]+)\/approve$/.exec(path);
+  if (approveMatch && request.method === "POST") {
+    await assertAdmin(request, deps);
+    return approveSubmission(decodeURIComponent(approveMatch[1]), request, deps);
+  }
+  const rejectMatch = /^\/api\/admin\/submissions\/([^/]+)\/reject$/.exec(path);
+  if (rejectMatch && request.method === "POST") {
+    await assertAdmin(request, deps);
+    return rejectSubmission(decodeURIComponent(rejectMatch[1]), request, deps);
+  }
+  const deleteSubmissionMatch = /^\/api\/admin\/submissions\/([^/]+)$/.exec(path);
+  if (deleteSubmissionMatch && request.method === "DELETE") {
+    await assertAdmin(request, deps);
+    return deleteSubmission(decodeURIComponent(deleteSubmissionMatch[1]), deps);
   }
   if (path === "/api/admin/catalog" && request.method === "PUT") {
     await assertAdmin(request, deps);
@@ -163,6 +198,315 @@ async function writeCatalog(request: Request, deps: ApiDeps): Promise<Response> 
     200,
     { "cache-control": "no-store" },
   );
+}
+
+async function loadSubmissions(store: CatalogStore): Promise<SoftwareSubmission[]> {
+  if (!store.available) return [];
+  try {
+    const raw = await store.getSubmissions();
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return validateSubmissionList(parsed);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        msg: "submissions.read_failed",
+        error: error instanceof Error ? error.message : "unknown",
+      }),
+    );
+    return [];
+  }
+}
+
+async function saveSubmissions(
+  store: CatalogStore,
+  list: SoftwareSubmission[],
+): Promise<SoftwareSubmission[]> {
+  const trimmed = list.slice(0, MAX_SUBMISSIONS);
+  await store.putSubmissions(JSON.stringify(trimmed));
+  return trimmed;
+}
+
+function defaultFaviconFor(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "");
+    return host ? `https://www.google.com/s2/favicons?domain=${host}&sz=128` : "/favicon.svg";
+  } catch {
+    return "/favicon.svg";
+  }
+}
+
+function isSubmitRateLimited(ip: string): boolean {
+  const entry = submitAttempts.get(ip);
+  if (!entry) return false;
+  if (entry.resetAt < Date.now()) {
+    submitAttempts.delete(ip);
+    return false;
+  }
+  return entry.count >= 10;
+}
+
+function noteSubmitAttempt(ip: string): void {
+  const now = Date.now();
+  const current = submitAttempts.get(ip);
+  if (!current || current.resetAt < now) {
+    submitAttempts.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
+  } else {
+    current.count += 1;
+  }
+  if (submitAttempts.size > 1000) {
+    for (const [key, value] of submitAttempts) {
+      if (value.resetAt < now) submitAttempts.delete(key);
+    }
+  }
+}
+
+async function createSubmission(request: Request, deps: ApiDeps): Promise<Response> {
+  assertPersistent(deps.store);
+  const ip = clientIp(request);
+  if (isSubmitRateLimited(ip)) {
+    throw new HttpError(429, "提交过于频繁，请 10 分钟后再试。");
+  }
+  const body = await readJson(request);
+  const loaded = await loadCatalog(deps.store);
+  const validCategoryIds = new Set(loaded.catalog.categories.map((item) => item.id));
+  const validated = validateSubmissionInput(body, validCategoryIds);
+  if (!validated.ok) {
+    throw new HttpError(400, validated.errors.slice(0, 6).join("；"));
+  }
+
+  const existing = await loadSubmissions(deps.store);
+  const targetUrl = validated.submission.downloadUrl.toLowerCase();
+  const dupPending = existing.find(
+    (item) => item.status === "pending" && item.downloadUrl.toLowerCase() === targetUrl,
+  );
+  if (dupPending) {
+    throw new HttpError(409, `该下载地址已在待审核队列中（回执码 ${dupPending.code}），请勿重复提交。`);
+  }
+
+  noteSubmitAttempt(ip);
+  const rand = crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+  const submission: SoftwareSubmission = {
+    id: `sub_${Date.now().toString(36)}_${rand.toLowerCase()}`,
+    code: `SB-${rand}`,
+    name: validated.submission.name,
+    slug: validated.submission.slug,
+    description: validated.submission.description,
+    categoryId: validated.submission.categoryId,
+    icon:
+      validated.submission.icon ||
+      defaultFaviconFor(validated.submission.homepage || validated.submission.downloadUrl),
+    ...(validated.submission.cover ? { cover: validated.submission.cover } : {}),
+    downloadUrl: validated.submission.downloadUrl,
+    homepage: validated.submission.homepage || validated.submission.downloadUrl,
+    ...(validated.submission.tags?.length ? { tags: validated.submission.tags } : {}),
+    note: validated.submission.note,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+
+  await saveSubmissions(deps.store, [submission, ...existing]);
+  return json({ submission }, 201, { "cache-control": "no-store" });
+}
+
+function nextUniqueValue(base: string, taken: Set<string>): string {
+  const clean = slugify(base) || `soft-${Date.now().toString(36)}`;
+  if (!taken.has(clean)) return clean;
+  let n = 2;
+  while (taken.has(`${clean}-${n}`)) n += 1;
+  return `${clean}-${n}`;
+}
+
+async function approveSubmission(
+  submissionId: string,
+  request: Request,
+  deps: ApiDeps,
+): Promise<Response> {
+  assertPersistent(deps.store);
+  const submissions = await loadSubmissions(deps.store);
+  const target = submissions.find((item) => item.id === submissionId);
+  if (!target) {
+    throw new HttpError(404, "未找到该投稿记录");
+  }
+  if (target.status === "approved") {
+    throw new HttpError(409, "该投稿已经审核通过并上架");
+  }
+
+  let body: Record<string, unknown> = {};
+  const rawBody = await readLimitedText(request, BODY_LIMIT);
+  if (rawBody.trim()) {
+    try {
+      const parsed = JSON.parse(rawBody) as unknown;
+      if (isRecord(parsed)) body = parsed;
+    } catch {
+      throw new HttpError(400, "请求体 JSON 无法解析");
+    }
+  }
+
+  const loaded = await loadCatalog(deps.store);
+  const catalog = loaded.catalog;
+  const takenIds = new Set(catalog.software.map((item) => item.id));
+  const takenSlugs = new Set(catalog.software.map((item) => item.slug));
+
+  const customSlug = typeof body.slug === "string" && body.slug.trim() ? slugify(body.slug) : "";
+  if (customSlug && takenSlugs.has(customSlug)) {
+    throw new HttpError(400, `软件 slug「${customSlug}」已存在，请修改后再通过。`);
+  }
+  const slug = customSlug || nextUniqueValue(target.slug || target.name, takenSlugs);
+  const id = nextUniqueValue(slug, takenIds);
+
+  const categoryId =
+    typeof body.categoryId === "string" && body.categoryId.trim()
+      ? body.categoryId.trim()
+      : target.categoryId;
+  const sameCategorySorts = catalog.software
+    .filter((item) => item.categoryId === categoryId)
+    .map((item) => item.sort);
+  const defaultSort =
+    sameCategorySorts.length > 0 ? Math.max(...sameCategorySorts) + 10 : 10;
+  const sort =
+    typeof body.sort === "number" && Number.isInteger(body.sort)
+      ? body.sort
+      : typeof body.sort === "string" && body.sort.trim() && Number.isInteger(Number(body.sort))
+        ? Number(body.sort)
+        : defaultSort;
+
+  const tags = Array.isArray(body.tags)
+    ? body.tags.filter((t): t is string => typeof t === "string" && TAGS.includes(t))
+    : (target.tags ?? []);
+  const recommendation = RECOMMENDATIONS.find((v) => v === body.recommendation);
+  const downloadUrl =
+    typeof body.downloadUrl === "string" && body.downloadUrl.trim()
+      ? body.downloadUrl.trim()
+      : target.downloadUrl;
+  const homepage =
+    typeof body.homepage === "string"
+      ? body.homepage.trim()
+      : target.homepage;
+  const icon =
+    typeof body.icon === "string" && body.icon.trim()
+      ? body.icon.trim()
+      : target.icon || defaultFaviconFor(homepage || downloadUrl);
+  const cover =
+    typeof body.cover === "string"
+      ? body.cover.trim()
+      : (target.cover ?? "");
+
+  const nextSoftware: Software = {
+    id,
+    slug,
+    name: typeof body.name === "string" && body.name.trim() ? body.name.trim() : target.name,
+    description:
+      typeof body.description === "string" ? body.description.trim() : target.description,
+    categoryId,
+    icon,
+    ...(cover ? { cover } : {}),
+    downloadUrl,
+    homepage,
+    ...(tags.length > 0 ? { tags } : {}),
+    ...(recommendation ? { recommendation } : {}),
+    sort,
+    enabled: typeof body.enabled === "boolean" ? body.enabled : true,
+  };
+
+  const validated = validateCatalog({
+    ...catalog,
+    software: [...catalog.software, nextSoftware],
+    updatedAt: new Date().toISOString(),
+  });
+  if (!validated.ok) {
+    throw new HttpError(400, validated.errors.slice(0, 6).join("；"));
+  }
+
+  const nextCatalog: Catalog = {
+    ...validated.catalog,
+    updatedAt: new Date().toISOString(),
+  };
+  await deps.store.put(JSON.stringify(nextCatalog));
+
+  const reviewNote =
+    typeof body.reviewNote === "string" ? body.reviewNote.trim().slice(0, 200) : "";
+  const now = new Date().toISOString();
+  const nextSubmissions = await saveSubmissions(
+    deps.store,
+    submissions.map((item) =>
+      item.id === submissionId
+        ? {
+            ...item,
+            status: "approved",
+            reviewedAt: now,
+            softwareId: nextSoftware.id,
+            ...(reviewNote ? { reviewNote } : {}),
+          }
+        : item,
+    ),
+  );
+
+  return json(
+    {
+      catalog: nextCatalog,
+      submissions: nextSubmissions,
+      software: nextSoftware,
+      storage: deps.store.backend,
+      persistent: true,
+    },
+    200,
+    { "cache-control": "no-store" },
+  );
+}
+
+async function rejectSubmission(
+  submissionId: string,
+  request: Request,
+  deps: ApiDeps,
+): Promise<Response> {
+  assertPersistent(deps.store);
+  const submissions = await loadSubmissions(deps.store);
+  const target = submissions.find((item) => item.id === submissionId);
+  if (!target) {
+    throw new HttpError(404, "未找到该投稿记录");
+  }
+  let reviewNote = "";
+  const rawBody = await readLimitedText(request, BODY_LIMIT);
+  if (rawBody.trim()) {
+    try {
+      const parsed = JSON.parse(rawBody) as unknown;
+      if (isRecord(parsed) && typeof parsed.reviewNote === "string") {
+        reviewNote = parsed.reviewNote.trim().slice(0, 200);
+      }
+    } catch {
+      throw new HttpError(400, "请求体 JSON 无法解析");
+    }
+  }
+  const now = new Date().toISOString();
+  const nextSubmissions = await saveSubmissions(
+    deps.store,
+    submissions.map((item) =>
+      item.id === submissionId
+        ? {
+            ...item,
+            status: "rejected",
+            reviewedAt: now,
+            ...(reviewNote ? { reviewNote } : {}),
+          }
+        : item,
+    ),
+  );
+  return json({ submissions: nextSubmissions }, 200, { "cache-control": "no-store" });
+}
+
+async function deleteSubmission(submissionId: string, deps: ApiDeps): Promise<Response> {
+  assertPersistent(deps.store);
+  const submissions = await loadSubmissions(deps.store);
+  if (!submissions.some((item) => item.id === submissionId)) {
+    throw new HttpError(404, "未找到该投稿记录");
+  }
+  const nextSubmissions = await saveSubmissions(
+    deps.store,
+    submissions.filter((item) => item.id !== submissionId),
+  );
+  return json({ submissions: nextSubmissions }, 200, { "cache-control": "no-store" });
 }
 
 async function loadCatalog(store: CatalogStore): Promise<LoadedCatalog> {
