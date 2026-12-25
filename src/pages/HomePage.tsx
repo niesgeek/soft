@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { PublicSoftware } from "../../shared/catalog";
+import { siteIconUrl, type PublicSiteDirectory } from "../../shared/sites";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { HeroCanvas } from "../components/HeroCanvas";
+import { Icon } from "../components/Icon";
 import { SoftwareCard } from "../components/SoftwareCard";
 import { FeaturedTypeIcon } from "../components/TypeIllustrations";
+import { loadPublicSites } from "../lib/api";
 import { useCatalog } from "../lib/catalogStore";
 import { countSoftware } from "../lib/picks";
 import { TextLink, useRouter } from "../lib/router";
@@ -23,10 +26,27 @@ export function HomePage() {
     togglePick,
     toggleLight,
     inspect,
+    notify,
   } = useCatalog();
   const heroRef = useRef<HTMLElement>(null);
   const [heroQuery, setHeroQuery] = useState("");
   const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [siteDirectory, setSiteDirectory] = useState<PublicSiteDirectory | null>(null);
+  const [activeSiteTab, setActiveSiteTab] = useState<string>("featured");
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPublicSites()
+      .then((data) => {
+        if (!cancelled) setSiteDirectory(data);
+      })
+      .catch(() => {
+        // 网站库加载失败时首页仍正常展示软件库
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // 兼容旧版 /?q=... /?c=... /?list=picked 链接无缝跳转到对应 V2 页面
   useEffect(() => {
@@ -112,6 +132,39 @@ export function HomePage() {
   const totalCategories = catalog?.categories.length ?? 0;
   const progressPct =
     totalSoftware > 0 ? Math.min(100, Math.round((validPickCount / Math.min(totalSoftware, 20)) * 100)) : 0;
+
+  const siteTabs = useMemo(() => {
+    if (!siteDirectory) return [];
+    const counts = new Map<string, number>();
+    for (const s of siteDirectory.sites) {
+      counts.set(s.categoryId, (counts.get(s.categoryId) ?? 0) + 1);
+    }
+    return siteDirectory.categories.filter((c) => (counts.get(c.id) ?? 0) > 0);
+  }, [siteDirectory]);
+
+  const homeSites = useMemo(() => {
+    if (!siteDirectory) return [];
+    const list =
+      activeSiteTab === "featured"
+        ? siteDirectory.sites
+        : siteDirectory.sites.filter((s) => s.categoryId === activeSiteTab);
+    return list.slice(0, 6);
+  }, [siteDirectory, activeSiteTab]);
+
+  const siteCategoryMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of siteDirectory?.categories ?? []) map.set(c.id, c.name);
+    return map;
+  }, [siteDirectory]);
+
+  async function copyPromoCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      notify(`已复制推广码：${code}`);
+    } catch {
+      notify("复制失败，请手动复制");
+    }
+  }
 
   function onHeroSearch(event: FormEvent) {
     event.preventDefault();
@@ -322,6 +375,109 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* 独立通栏：网站库精选（方案 A，带分类切换 + 6 张紧凑卡片） */}
+        {siteDirectory && siteDirectory.sites.length > 0 ? (
+          <section className="block home-sites-band" aria-label="网站库精选">
+            <div className="wrap">
+              <div className="section-line home-sites-head">
+                <div className="home-sites-title-group">
+                  <h2>网站库精选</h2>
+                  <div className="home-sites-tabs" role="tablist" aria-label="网站分类切换">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSiteTab === "featured"}
+                      className={activeSiteTab === "featured" ? "home-site-tab is-active" : "home-site-tab"}
+                      onClick={() => setActiveSiteTab("featured")}
+                    >
+                      推荐置顶
+                    </button>
+                    {siteTabs.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeSiteTab === cat.id}
+                        className={activeSiteTab === cat.id ? "home-site-tab is-active" : "home-site-tab"}
+                        onClick={() => setActiveSiteTab(cat.id)}
+                      >
+                        <span aria-hidden="true">{cat.icon}</span>
+                        <span>{cat.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <TextLink
+                  className="text-link"
+                  href={
+                    activeSiteTab === "featured"
+                      ? "/sites"
+                      : `/sites?c=${encodeURIComponent(activeSiteTab)}`
+                  }
+                >
+                  浏览全部 {siteDirectory.sites.length} 个站点 →
+                </TextLink>
+              </div>
+
+              <div className="home-sites-grid">
+                {homeSites.map((site) => (
+                  <article
+                    key={site.id}
+                    className={site.featured ? "home-site-card is-featured" : "home-site-card"}
+                  >
+                    <div className="home-site-top">
+                      <div className="home-site-ident">
+                        <span className="home-site-icon" aria-hidden="true">
+                          <Icon src={siteIconUrl(site)} name={site.avatar || site.name} />
+                        </span>
+                        <div className="home-site-titles">
+                          <h3>{site.name}</h3>
+                          <span className="home-site-cat">
+                            {siteCategoryMap.get(site.categoryId) ?? ""} · {site.domain}
+                          </span>
+                        </div>
+                      </div>
+                      <span className={`site-badge is-${site.pricingType}`}>{site.badge}</span>
+                    </div>
+
+                    <p className="home-site-desc">{site.summary}</p>
+
+                    {site.quotaSummary || site.registrationMode ? (
+                      <p className="home-site-quota">
+                        {site.quotaSummary || site.registrationMode}
+                      </p>
+                    ) : null}
+
+                    <div className="home-site-foot">
+                      {site.promoCode ? (
+                        <button
+                          type="button"
+                          className="home-site-promo"
+                          title="点击复制推广/邀请码"
+                          onClick={() => void copyPromoCode(site.promoCode)}
+                        >
+                          <span>码</span>
+                          <code>{site.promoCode}</code>
+                        </button>
+                      ) : (
+                        <span className="home-site-domain">{site.registrationMode || site.domain}</span>
+                      )}
+                      <a
+                        className="outbound"
+                        href={site.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {site.ctaText || "直达"} ↗
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {/* 更多推荐 + 右侧场景导览栏（复刻 siteclub .home-grid） */}
         <section className="block">

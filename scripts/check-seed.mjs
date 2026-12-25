@@ -44,11 +44,32 @@ for (const item of software) {
   if (!item.name || !item.description) errors.push(`名称或简介为空：${item.slug}`);
 }
 
+const siteData = JSON.parse(readFileSync(new URL("../data/sites.json", import.meta.url), "utf8"));
+const siteCategories = Array.isArray(siteData.categories) ? siteData.categories : [];
+const siteEntries = Array.isArray(siteData.sites) ? siteData.sites : [];
+if (siteCategories.length < 1) errors.push("网站库至少需要 1 个分类");
+const siteCatIds = new Set();
+for (const cat of siteCategories) {
+  if (!slug.test(cat.id)) errors.push(`网站分类 id 无效：${cat.name}`);
+  if (siteCatIds.has(cat.id)) errors.push(`网站分类 id 重复：${cat.id}`);
+  siteCatIds.add(cat.id);
+}
+const siteIds = new Set();
+for (const site of siteEntries) {
+  if (!slug.test(site.id)) errors.push(`网站 id 无效：${site.name}`);
+  if (siteIds.has(site.id)) errors.push(`网站 id 重复：${site.id}`);
+  siteIds.add(site.id);
+  if (!siteCatIds.has(site.categoryId)) errors.push(`网站 ${site.name} 的分类不存在`);
+  if (!isHttps(site.url)) errors.push(`网站链接不是 https：${site.name}`);
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`seed ok: ${categories.length} categories, ${software.length} software`);
+console.log(
+  `seed ok: ${categories.length} categories, ${software.length} software | ${siteCategories.length} site categories, ${siteEntries.length} sites`,
+);
 
 function isHttps(value) {
   try {

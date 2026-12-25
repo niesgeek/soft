@@ -41,6 +41,7 @@ export function Footer({
           <div>
             <b>从这里出发</b>
             <TextLink href="/catalog">浏览软件库</TextLink>
+            <TextLink href="/sites">浏览网站库</TextLink>
             <TextLink href="/roam">盲选一波</TextLink>
             <TextLink href="/saved">我的装机单</TextLink>
             <TextLink href="/catalog?rec=%E7%BC%96%E8%BE%91%E7%B2%BE%E9%80%89">编辑精选</TextLink>

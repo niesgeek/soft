@@ -7,6 +7,7 @@ import { CatalogPage } from "./pages/CatalogPage";
 import { HomePage } from "./pages/HomePage";
 import { RoamPage } from "./pages/RoamPage";
 import { SavedPage } from "./pages/SavedPage";
+import { SitesPage } from "./pages/SitesPage";
 import { SubmitPage } from "./pages/SubmitPage";
 
 const AdminPage = lazy(() =>
@@ -20,6 +21,7 @@ function Routes() {
     const titles: Record<string, string> = {
       "/": "软匣 · Softbox — 精选常用与开源软件",
       "/catalog": "软件库 · 软匣 Softbox",
+      "/sites": "网站库 · 软匣 Softbox",
       "/roam": "盲选 · 软匣 Softbox",
       "/saved": "我的清单 · 软匣 Softbox",
       "/submit": "提交软件 · 软匣 Softbox",
@@ -31,15 +33,17 @@ function Routes() {
         ? "home"
         : path === "/catalog"
           ? "catalog"
-          : path === "/roam"
-            ? "roam"
-            : path === "/saved"
-              ? "saved"
-              : path === "/submit"
-                ? "submit"
-                : path === "/admin"
-                  ? "admin"
-                  : "home";
+          : path === "/sites"
+            ? "sites"
+            : path === "/roam"
+              ? "roam"
+              : path === "/saved"
+                ? "saved"
+                : path === "/submit"
+                  ? "submit"
+                  : path === "/admin"
+                    ? "admin"
+                    : "home";
   }, [path]);
 
   if (path === "/admin") {
@@ -56,6 +60,7 @@ function Routes() {
     );
   }
   if (path === "/catalog") return <CatalogPage />;
+  if (path === "/sites") return <SitesPage />;
   if (path === "/roam") return <RoamPage />;
   if (path === "/saved") return <SavedPage />;
   if (path === "/submit") return <SubmitPage />;

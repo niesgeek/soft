@@ -6,6 +6,7 @@ import { defineConfig, type Connect, type Plugin, type PreviewServer, type ViteD
 import { handleApi, type CatalogStore } from "./server/handle";
 import { toPublicCatalog } from "./shared/catalog";
 import { getSeedCatalog } from "./shared/seed";
+import { getSeedSiteDirectory, toPublicSiteDirectory } from "./shared/sites";
 import limits from "./shared/seed-limits.json";
 
 const seed = getSeedCatalog();
@@ -39,6 +40,8 @@ function fileStore(): CatalogStore {
   const file = path.resolve(".data/catalog.json");
   const submissionsFile = path.resolve(".data/submissions.json");
   const coversDir = path.resolve(".data/covers");
+  const sitesFile = path.resolve(".data/sites.json");
+  const donationsFile = path.resolve(".data/donations.json");
   return {
     backend: "file",
     available: true,
@@ -67,6 +70,22 @@ function fileStore(): CatalogStore {
       fs.mkdirSync(coversDir, { recursive: true });
       fs.writeFileSync(path.join(coversDir, path.basename(name)), value);
     },
+    async getSites() {
+      if (!fs.existsSync(sitesFile)) return null;
+      return fs.readFileSync(sitesFile, "utf8");
+    },
+    async putSites(value: string) {
+      fs.mkdirSync(path.dirname(sitesFile), { recursive: true });
+      fs.writeFileSync(sitesFile, value);
+    },
+    async getDonations() {
+      if (!fs.existsSync(donationsFile)) return null;
+      return fs.readFileSync(donationsFile, "utf8");
+    },
+    async putDonations(value: string) {
+      fs.mkdirSync(path.dirname(donationsFile), { recursive: true });
+      fs.writeFileSync(donationsFile, value);
+    },
   };
 }
 
@@ -78,6 +97,11 @@ function attachApi(middlewares: Connect.Server) {
     if (pathname === "/software.json") {
       res.setHeader("content-type", "application/json; charset=utf-8");
       res.end(JSON.stringify(toPublicCatalog(getSeedCatalog())));
+      return;
+    }
+    if (pathname === "/sites.json") {
+      res.setHeader("content-type", "application/json; charset=utf-8");
+      res.end(JSON.stringify(toPublicSiteDirectory(getSeedSiteDirectory())));
       return;
     }
     if (!pathname.startsWith("/api/")) {
@@ -132,6 +156,11 @@ function apiPlugin(): Plugin {
         type: "asset",
         fileName: "software.json",
         source: JSON.stringify(toPublicCatalog(getSeedCatalog())),
+      });
+      this.emitFile({
+        type: "asset",
+        fileName: "sites.json",
+        source: JSON.stringify(toPublicSiteDirectory(getSeedSiteDirectory())),
       });
     },
   };

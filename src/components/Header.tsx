@@ -64,6 +64,9 @@ export function Header({ savedCount = 0 }: { savedCount?: number }) {
             <TextLink href="/catalog" aria-current={path === "/catalog" ? "page" : undefined}>
               软件库
             </TextLink>
+            <TextLink href="/sites" aria-current={path === "/sites" ? "page" : undefined}>
+              网站库
+            </TextLink>
             <TextLink href="/roam" aria-current={path === "/roam" ? "page" : undefined}>
               盲选
             </TextLink>
@@ -190,11 +193,11 @@ export function Header({ savedCount = 0 }: { savedCount?: number }) {
         <TextLink href="/catalog" aria-current={path === "/catalog" ? "page" : undefined}>
           软件库
         </TextLink>
+        <TextLink href="/sites" aria-current={path === "/sites" ? "page" : undefined}>
+          网站库
+        </TextLink>
         <TextLink href="/roam" aria-current={path === "/roam" ? "page" : undefined}>
           盲选
-        </TextLink>
-        <TextLink href="/submit" aria-current={path === "/submit" ? "page" : undefined}>
-          提交
         </TextLink>
         <TextLink href="/saved" aria-current={path === "/saved" ? "page" : undefined}>
           装机单{savedCount > 0 ? `(${savedCount})` : ""}

@@ -10,6 +10,8 @@ import {
   type StorageKind,
   type SubmissionStatus,
 } from "../../shared/catalog";
+import type { SiteDirectory, SiteDonation } from "../../shared/sites";
+import { AdminDonationsPanel, AdminSitesManager } from "../components/AdminSitesPanel";
 import { BrandLogo } from "../components/BrandLogo";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
@@ -21,14 +23,22 @@ import {
   getToken,
   setToken,
   type AdminPayload,
+  type AdminSitesPayload,
   type ApproveSubmissionPayload,
+  type DonationsPayload,
   type SubmissionsPayload,
 } from "../lib/api";
 import { compressCoverToDataUrl, faviconImUrl } from "../lib/imageUpload";
 import { NON_SOFTWARE_CATEGORY_IDS, classifySource, countSoftware } from "../lib/picks";
 import { TextLink } from "../lib/router";
 
-type ConsoleTab = "overview" | "submissions" | "software" | "categories";
+type ConsoleTab =
+  | "overview"
+  | "submissions"
+  | "software"
+  | "categories"
+  | "sites"
+  | "donations";
 type SubmissionFilter = SubmissionStatus | "all";
 type SoftwareStatusFilter = "all" | "enabled" | "disabled" | "no-cover";
 
@@ -63,7 +73,14 @@ type SoftwareDraft = {
 function readInitialTab(): ConsoleTab {
   try {
     const raw = new URLSearchParams(window.location.search).get("tab");
-    if (raw === "overview" || raw === "submissions" || raw === "software" || raw === "categories") {
+    if (
+      raw === "overview" ||
+      raw === "submissions" ||
+      raw === "software" ||
+      raw === "categories" ||
+      raw === "sites" ||
+      raw === "donations"
+    ) {
       return raw;
     }
   } catch {
@@ -78,6 +95,8 @@ export function AdminPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [siteDirectory, setSiteDirectory] = useState<SiteDirectory | null>(null);
+  const [donations, setDonations] = useState<SiteDonation[]>([]);
   const [submissions, setSubmissions] = useState<SoftwareSubmission[]>([]);
   const [submissionFilter, setSubmissionFilter] = useState<SubmissionFilter>("pending");
   const [meta, setMeta] = useState<Pick<AdminPayload, "storage" | "persistent" | "warning"> | null>(
@@ -101,11 +120,15 @@ export function AdminPage() {
     Promise.all([
       api<AdminPayload>("/api/admin/catalog"),
       api<SubmissionsPayload>("/api/admin/submissions"),
+      api<AdminSitesPayload>("/api/admin/sites"),
+      api<DonationsPayload>("/api/admin/donations"),
     ])
-      .then(([catalogPayload, subPayload]) => {
+      .then(([catalogPayload, subPayload, sitesPayload, donationsPayload]) => {
         if (cancelled) return;
         applyPayload(catalogPayload);
         setSubmissions(subPayload.submissions);
+        setSiteDirectory(sitesPayload.directory);
+        setDonations(donationsPayload.donations);
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
@@ -615,6 +638,117 @@ export function AdminPage() {
     }
   }
 
+  async function persistSiteDirectory(next: SiteDirectory, success: string): Promise<boolean> {
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<AdminSitesPayload>("/api/admin/sites", {
+        method: "PUT",
+        body: JSON.stringify(next),
+      });
+      setSiteDirectory(payload.directory);
+      setNotice(success);
+      return true;
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 401) {
+        clearToken();
+        setAuthed(false);
+      }
+      setError(reason instanceof Error ? reason.message : "保存网站库失败");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resetSiteDirectory() {
+    if (!window.confirm("恢复网站库为初始种子数据？当前保存的网站库修改会被覆盖。")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<AdminSitesPayload>("/api/admin/sites/reset", { method: "POST" });
+      setSiteDirectory(payload.directory);
+      setNotice("已恢复网站库初始数据");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "重置网站库失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function refreshDonations() {
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<DonationsPayload>("/api/admin/donations");
+      setDonations(payload.donations);
+      setNotice("已刷新捐赠队列");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "刷新捐赠队列失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function approveDonation(item: SiteDonation) {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<{ donations: SiteDonation[] }>(
+        `/api/admin/donations/${encodeURIComponent(item.id)}/approve`,
+        { method: "POST", body: JSON.stringify({}) },
+      );
+      setDonations(result.donations);
+      setNotice(`已公开「${item.siteName}」的捐赠邀请码`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "审核通过失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rejectDonation(item: SiteDonation) {
+    const note = window.prompt(`驳回「${item.siteName}」的邀请码？可填写备注（留空直接驳回）：`, "");
+    if (note === null) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<{ donations: SiteDonation[] }>(
+        `/api/admin/donations/${encodeURIComponent(item.id)}/reject`,
+        { method: "POST", body: JSON.stringify({ reviewNote: note.trim() }) },
+      );
+      setDonations(result.donations);
+      setNotice("已驳回该条捐赠邀请");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "驳回失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeDonation(item: SiteDonation) {
+    if (!window.confirm(`删除「${item.siteName}」的该条捐赠记录？`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<{ donations: SiteDonation[] }>(
+        `/api/admin/donations/${encodeURIComponent(item.id)}`,
+        { method: "DELETE" },
+      );
+      setDonations(result.donations);
+      setNotice("已删除捐赠记录");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "删除失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const pendingDonationsCount = useMemo(
+    () => donations.filter((d) => d.status === "pending").length,
+    [donations],
+  );
+
   const submissionCounts = useMemo(() => {
     let pending = 0;
     let approved = 0;
@@ -949,6 +1083,44 @@ export function AdminPage() {
                   <span>管理分类</span>
                   <em className="console-nav-badge">{stats.totalCategories}</em>
                 </button>
+
+                <button
+                  type="button"
+                  className={activeTab === "sites" ? "console-nav-item is-active" : "console-nav-item"}
+                  onClick={() => switchTab("sites")}
+                >
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                    <circle cx="10" cy="10" r="6.8" stroke="currentColor" strokeWidth="1.6" />
+                    <path
+                      d="M3.5 10h13M10 3.2c1.9 2 2.9 4.3 2.9 6.8S11.9 14.8 10 16.8C8.1 14.8 7.1 12.5 7.1 10S8.1 5.2 10 3.2Z"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                  </svg>
+                  <span>管理网站</span>
+                  <em className="console-nav-badge">{siteDirectory?.sites.length ?? 0}</em>
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === "donations" ? "console-nav-item is-active" : "console-nav-item"}
+                  onClick={() => switchTab("donations")}
+                >
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 8.5h12v7A1.5 1.5 0 0 1 14.5 17h-9A1.5 1.5 0 0 1 4 15.5v-7ZM3 6h14v2.5H3V6Zm7-2.5V17"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>邀请捐赠</span>
+                  {pendingDonationsCount > 0 ? (
+                    <em className="console-nav-badge is-alert">{pendingDonationsCount}</em>
+                  ) : (
+                    <em className="console-nav-badge">{donations.length}</em>
+                  )}
+                </button>
               </nav>
 
               <div className="console-side-tools">
@@ -1061,24 +1233,44 @@ export function AdminPage() {
                       <span className="kpi-label">精选软件</span>
                       <strong className="kpi-value">{stats.realSoftwareCount}</strong>
                       <span className="kpi-sub">
-                        另含导航与合集 {stats.navCount} 项
+                        覆盖 {stats.enabledCategories} 个软件场景分类
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="kpi-card"
+                      onClick={() => switchTab("sites")}
+                    >
+                      <span className="kpi-label">独立网站库</span>
+                      <strong className="kpi-value">{siteDirectory?.sites.length ?? 0}</strong>
+                      <span className="kpi-sub">
+                        {siteDirectory?.categories.length ?? 0} 个网站分类 · 含 AFF 与论坛
                       </span>
                     </button>
 
                     <button
                       type="button"
                       className={
-                        submissionCounts.pending > 0 ? "kpi-card is-highlight" : "kpi-card"
+                        submissionCounts.pending + pendingDonationsCount > 0
+                          ? "kpi-card is-highlight"
+                          : "kpi-card"
                       }
                       onClick={() => {
-                        setSubmissionFilter("pending");
-                        switchTab("submissions");
+                        if (submissionCounts.pending === 0 && pendingDonationsCount > 0) {
+                          switchTab("donations");
+                        } else {
+                          setSubmissionFilter("pending");
+                          switchTab("submissions");
+                        }
                       }}
                     >
-                      <span className="kpi-label">待审核投稿</span>
-                      <strong className="kpi-value">{submissionCounts.pending}</strong>
+                      <span className="kpi-label">待审核队列</span>
+                      <strong className="kpi-value">
+                        {submissionCounts.pending + pendingDonationsCount}
+                      </strong>
                       <span className="kpi-sub">
-                        累计收到 {submissionCounts.all} 条推荐
+                        软件投稿 {submissionCounts.pending} · 邀请捐赠 {pendingDonationsCount}
                       </span>
                     </button>
 
@@ -1687,6 +1879,29 @@ export function AdminPage() {
                     })}
                   </div>
                 </section>
+              ) : null}
+
+              {/* ── 视图 5：管理网站库 ── */}
+              {activeTab === "sites" && siteDirectory ? (
+                <AdminSitesManager
+                  directory={siteDirectory}
+                  busy={busy}
+                  onSaveDirectory={persistSiteDirectory}
+                  onResetDirectory={resetSiteDirectory}
+                  onError={setError}
+                />
+              ) : null}
+
+              {/* ── 视图 6：邀请捐赠审核 ── */}
+              {activeTab === "donations" ? (
+                <AdminDonationsPanel
+                  donations={donations}
+                  busy={busy}
+                  onRefresh={refreshDonations}
+                  onApprove={approveDonation}
+                  onReject={rejectDonation}
+                  onDelete={removeDonation}
+                />
               ) : null}
             </div>
           </div>

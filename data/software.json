@@ -103,14 +103,6 @@
       "description": "搜索、截图、文件传输与装机工具",
       "sort": 90,
       "enabled": true
-    },
-    {
-      "id": "nav",
-      "name": "导航与合集",
-      "slug": "nav",
-      "description": "批量安装入口和本站相关导航",
-      "sort": 100,
-      "enabled": true
     }
   ],
   "software": [
@@ -1182,73 +1174,15 @@
       "cover": "/covers/todesk.webp"
     },
     {
-      "id": "nie-su",
-      "name": "涅槃博客",
-      "slug": "nie-su",
-      "description": "涅槃博客官方站点（niepan.org），记录生活、分享世界，提供软件应用、建站教程、开源分享与维护者动态。本条是站点导航入口，不是 Windows 安装软件。",
-      "categoryId": "nav",
-      "icon": "https://a.favicon.im/niepan.org",
-      "downloadUrl": "https://niepan.org/",
-      "homepage": "https://niepan.org/",
-      "sort": 10,
-      "enabled": true,
-      "cover": "/covers/nie-su.webp"
-    },
-    {
-      "id": "niege-meta",
-      "name": "NieGe Meta",
-      "slug": "niege-meta",
-      "description": "涅槃博客旗下的技术与生活交流社区，涵盖资讯茶馆、开源与工具分享、社区邀请码及自建短链、临时邮箱、子域名等实用服务讨论。",
-      "categoryId": "nav",
-      "icon": "https://cdn.niege.app/optimized/1X/b1137359877e2fa4f189e3c6509959d6ffc6d1fb_2_32x32.png",
-      "downloadUrl": "https://niege.app/",
-      "homepage": "https://niege.app/",
-      "sort": 12,
-      "enabled": true,
-      "tags": [
-        "免费"
-      ],
-      "cover": "/covers/niege-meta.webp"
-    },
-    {
-      "id": "aff-niege-app",
-      "name": "NieGe AFF 导航",
-      "slug": "aff-niege-app",
-      "description": "NieGe Meta 维护的实用资源导航索引，收录 AI 中转站、技术交流论坛、VPS 主机、免费域名与社区捐赠邀请码，支持按公益免费与免 KYC 筛选。",
-      "categoryId": "nav",
-      "icon": "https://cdn.niege.app/optimized/1X/b1137359877e2fa4f189e3c6509959d6ffc6d1fb_2_32x32.png",
-      "downloadUrl": "https://aff.niege.app/",
-      "homepage": "https://aff.niege.app/",
-      "sort": 15,
-      "enabled": true,
-      "tags": [
-        "免费"
-      ],
-      "cover": "/covers/aff-niege-app.webp"
-    },
-    {
-      "id": "ninite",
-      "name": "Ninite",
-      "slug": "ninite",
-      "description": "Ninite 批量安装服务，可勾选其支持的常用软件并生成组合安装器。可选软件、更新方式和服务范围以官网当前支持清单为准。",
-      "categoryId": "nav",
-      "icon": "https://ninite.com/favicon.ico",
-      "downloadUrl": "https://ninite.com/",
-      "homepage": "https://ninite.com/",
-      "sort": 20,
-      "enabled": true,
-      "cover": "/covers/ninite.webp"
-    },
-    {
       "id": "unigetui",
       "name": "UniGetUI",
       "slug": "unigetui",
       "description": "UniGetUI 官方发布页，以图形界面搜索和管理 Winget、Scoop 等包管理源中的应用。安装或升级前请检查软件来源、版本和包管理器设置。",
-      "categoryId": "nav",
+      "categoryId": "tools",
       "icon": "/icons/unigetui.svg",
       "downloadUrl": "https://github.com/marticliment/UniGetUI/releases/latest",
       "homepage": "https://www.marticliment.com/unigetui/",
-      "sort": 30,
+      "sort": 140,
       "enabled": true,
       "tags": [
         "免费",
@@ -1261,11 +1195,11 @@
       "name": "Microsoft Store",
       "slug": "microsoft-store",
       "description": "Windows 官方应用商店，可查找、安装和更新经过商店分发的应用与游戏；商店应用通常由系统统一管理更新。",
-      "categoryId": "nav",
+      "categoryId": "system",
       "icon": "https://apps.microsoft.com/favicon.ico",
       "downloadUrl": "https://apps.microsoft.com/",
       "homepage": "https://apps.microsoft.com/",
-      "sort": 40,
+      "sort": 60,
       "enabled": true,
       "cover": "/covers/microsoft-store.webp"
     },
@@ -1616,5 +1550,5 @@
       "cover": "/covers/ollama.webp"
     }
   ],
-  "updatedAt": "2026-12-23T07:01:10.560Z"
+  "updatedAt": "2026-12-25T15:17:45.800Z"
 }

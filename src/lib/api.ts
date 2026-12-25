@@ -5,6 +5,11 @@ import type {
   SoftwareSubmission,
   StorageKind,
 } from "../../shared/catalog";
+import type {
+  PublicSiteDirectory,
+  SiteDirectory,
+  SiteDonation,
+} from "../../shared/sites";
 
 const TOKEN_KEY = "soft-admin-token";
 
@@ -13,6 +18,18 @@ export type AdminPayload = {
   storage: StorageKind;
   persistent: boolean;
   warning?: string;
+};
+
+export type AdminSitesPayload = {
+  directory: SiteDirectory;
+  storage: StorageKind;
+  persistent: boolean;
+  warning?: string;
+};
+
+export type DonationsPayload = {
+  donations: SiteDonation[];
+  pendingCount: number;
 };
 
 export type SubmissionsPayload = {
@@ -94,6 +111,16 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
     const response = await fetch("/software.json");
     if (!response.ok) throw new ApiError("目录暂时没有加载出来", response.status);
     return (await response.json()) as PublicCatalog;
+  }
+}
+
+export async function loadPublicSites(): Promise<PublicSiteDirectory> {
+  try {
+    return await api<PublicSiteDirectory>("/api/sites", { auth: false });
+  } catch {
+    const response = await fetch("/sites.json");
+    if (!response.ok) throw new ApiError("网站库暂时没有加载出来", response.status);
+    return (await response.json()) as PublicSiteDirectory;
   }
 }
 

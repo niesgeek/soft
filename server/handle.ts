@@ -1,5 +1,14 @@
 import { getSeedCatalog, upgradeLegacyCatalog } from "../shared/seed";
 import {
+  getSeedSiteDirectory,
+  toPublicSiteDirectory,
+  validateDonationInput,
+  validateDonationList,
+  validateSiteDirectory,
+  type SiteDirectory,
+  type SiteDonation,
+} from "../shared/sites";
+import {
   RECOMMENDATIONS,
   TAGS,
   slugify,
@@ -22,6 +31,10 @@ export type CatalogStore = {
   putSubmissions(value: string): Promise<void>;
   getCover?(name: string): Promise<string | null>;
   putCover?(name: string, value: string): Promise<void>;
+  getSites?(): Promise<string | null>;
+  putSites?(value: string): Promise<void>;
+  getDonations?(): Promise<string | null>;
+  putDonations?(value: string): Promise<void>;
 };
 
 export type ApiDeps = {
@@ -87,6 +100,18 @@ async function route(path: string, request: Request, deps: ApiDeps): Promise<Res
       "cache-control": "no-store",
     });
   }
+  if (path === "/api/sites" && request.method === "GET") {
+    const [loadedSites, donations] = await Promise.all([
+      loadSiteDirectory(deps.store),
+      loadDonations(deps.store),
+    ]);
+    return json(toPublicSiteDirectory(loadedSites.directory, donations), 200, {
+      "cache-control": "no-store",
+    });
+  }
+  if (path === "/api/donations" && request.method === "POST") {
+    return createDonation(request, deps);
+  }
   if (path === "/api/submissions" && request.method === "POST") {
     return createSubmission(request, deps);
   }
@@ -96,6 +121,49 @@ async function route(path: string, request: Request, deps: ApiDeps): Promise<Res
   if (path === "/api/admin/catalog" && request.method === "GET") {
     await assertAdmin(request, deps);
     return json(await loadCatalog(deps.store), 200, { "cache-control": "no-store" });
+  }
+  if (path === "/api/admin/sites" && request.method === "GET") {
+    await assertAdmin(request, deps);
+    return json(await loadSiteDirectory(deps.store), 200, { "cache-control": "no-store" });
+  }
+  if (path === "/api/admin/sites" && request.method === "PUT") {
+    await assertAdmin(request, deps);
+    return writeSiteDirectory(request, deps);
+  }
+  if (path === "/api/admin/sites/reset" && request.method === "POST") {
+    await assertAdmin(request, deps);
+    assertPersistent(deps.store);
+    if (!deps.store.putSites) {
+      throw new HttpError(503, "当前存储后端不支持写入网站库。");
+    }
+    const directory = getSeedSiteDirectory();
+    await deps.store.putSites(JSON.stringify(directory));
+    return json(
+      { directory, storage: deps.store.backend, persistent: true },
+      200,
+      { "cache-control": "no-store" },
+    );
+  }
+  if (path === "/api/admin/donations" && request.method === "GET") {
+    await assertAdmin(request, deps);
+    const donations = await loadDonations(deps.store);
+    const pendingCount = donations.filter((item) => item.status === "pending").length;
+    return json({ donations, pendingCount }, 200, { "cache-control": "no-store" });
+  }
+  const approveDonationMatch = /^\/api\/admin\/donations\/([^/]+)\/approve$/.exec(path);
+  if (approveDonationMatch && request.method === "POST") {
+    await assertAdmin(request, deps);
+    return reviewDonation(decodeURIComponent(approveDonationMatch[1]), "approved", request, deps);
+  }
+  const rejectDonationMatch = /^\/api\/admin\/donations\/([^/]+)\/reject$/.exec(path);
+  if (rejectDonationMatch && request.method === "POST") {
+    await assertAdmin(request, deps);
+    return reviewDonation(decodeURIComponent(rejectDonationMatch[1]), "rejected", request, deps);
+  }
+  const deleteDonationMatch = /^\/api\/admin\/donations\/([^/]+)$/.exec(path);
+  if (deleteDonationMatch && request.method === "DELETE") {
+    await assertAdmin(request, deps);
+    return deleteDonation(decodeURIComponent(deleteDonationMatch[1]), deps);
   }
   if (path === "/api/admin/submissions" && request.method === "GET") {
     await assertAdmin(request, deps);
@@ -599,6 +667,200 @@ function base64ToBytes(value: string): Uint8Array {
     bytes[index] = binary.charCodeAt(index);
   }
   return bytes;
+}
+
+type LoadedSiteDirectory = {
+  directory: SiteDirectory;
+  storage: StorageKind;
+  persistent: boolean;
+  warning?: string;
+};
+
+async function loadSiteDirectory(store: CatalogStore): Promise<LoadedSiteDirectory> {
+  if (!store.available || !store.getSites) {
+    return {
+      directory: getSeedSiteDirectory(),
+      storage: "seed",
+      persistent: false,
+      warning: "未绑定持久化存储，当前展示内置网站库种子。",
+    };
+  }
+  try {
+    const raw = await store.getSites();
+    if (!raw) {
+      return {
+        directory: getSeedSiteDirectory(),
+        storage: "seed",
+        persistent: true,
+      };
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    const validated = validateSiteDirectory(parsed);
+    if (!validated.ok) {
+      return {
+        directory: getSeedSiteDirectory(),
+        storage: "seed",
+        persistent: true,
+        warning: "存储中的网站库数据无法解析，当前展示初始种子。保存将覆盖存储。",
+      };
+    }
+    return {
+      directory: validated.directory,
+      storage: store.backend,
+      persistent: true,
+    };
+  } catch {
+    return {
+      directory: getSeedSiteDirectory(),
+      storage: "seed",
+      persistent: store.available,
+      warning: "读取网站库存储失败，当前展示初始种子。",
+    };
+  }
+}
+
+async function writeSiteDirectory(request: Request, deps: ApiDeps): Promise<Response> {
+  assertPersistent(deps.store);
+  if (!deps.store.putSites) {
+    throw new HttpError(503, "当前存储后端不支持保存网站库。");
+  }
+  const body = await readJson(request);
+  const validated = validateSiteDirectory(body);
+  if (!validated.ok) {
+    throw new HttpError(400, validated.errors.slice(0, 8).join("；"));
+  }
+  const directory: SiteDirectory = {
+    ...validated.directory,
+    updatedAt: new Date().toISOString().slice(0, 10),
+  };
+  await deps.store.putSites(JSON.stringify(directory));
+  return json(
+    { directory, storage: deps.store.backend, persistent: true },
+    200,
+    { "cache-control": "no-store" },
+  );
+}
+
+async function loadDonations(store: CatalogStore): Promise<SiteDonation[]> {
+  if (!store.available || !store.getDonations) return [];
+  try {
+    const raw = await store.getDonations();
+    if (!raw) return [];
+    return validateDonationList(JSON.parse(raw) as unknown);
+  } catch {
+    return [];
+  }
+}
+
+async function saveDonations(store: CatalogStore, list: SiteDonation[]): Promise<SiteDonation[]> {
+  if (!store.putDonations) {
+    throw new HttpError(503, "当前存储后端不支持保存捐赠邀请记录。");
+  }
+  const trimmed = list.slice(0, MAX_SUBMISSIONS);
+  await store.putDonations(JSON.stringify(trimmed));
+  return trimmed;
+}
+
+async function createDonation(request: Request, deps: ApiDeps): Promise<Response> {
+  assertPersistent(deps.store);
+  if (!deps.store.putDonations) {
+    throw new HttpError(503, "当前环境暂未开启捐赠邀请持久化。");
+  }
+  const ip = clientIp(request);
+  if (isSubmitRateLimited(ip)) {
+    throw new HttpError(429, "提交过于频繁，请 10 分钟后再试。");
+  }
+  const body = await readJson(request);
+  const loadedSites = await loadSiteDirectory(deps.store);
+  const allowedSites = new Map(
+    loadedSites.directory.sites
+      .filter((s) => s.visible && s.allowDonation)
+      .map((s) => [s.id, s]),
+  );
+  const validated = validateDonationInput(body, new Set(allowedSites.keys()));
+  if (!validated.ok) {
+    throw new HttpError(400, validated.errors.slice(0, 4).join("；"));
+  }
+
+  const existing = await loadDonations(deps.store);
+  const dup = existing.find(
+    (d) =>
+      d.siteId === validated.donation.siteId &&
+      d.inviteCode.toLowerCase() === validated.donation.inviteCode.toLowerCase() &&
+      d.status !== "rejected",
+  );
+  if (dup) {
+    throw new HttpError(409, "该邀请码已提交过，感谢你的分享！");
+  }
+
+  noteSubmitAttempt(ip);
+  const targetSite = allowedSites.get(validated.donation.siteId);
+  const rand = crypto.randomUUID().replace(/-/g, "").slice(0, 6);
+  const donation: SiteDonation = {
+    id: `don_${Date.now().toString(36)}_${rand}`,
+    siteId: validated.donation.siteId,
+    siteName: targetSite?.name ?? validated.donation.siteId,
+    inviteCode: validated.donation.inviteCode,
+    donorName: validated.donation.donorName,
+    note: validated.donation.note,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  await saveDonations(deps.store, [donation, ...existing]);
+  return json({ donation }, 201, { "cache-control": "no-store" });
+}
+
+async function reviewDonation(
+  donationId: string,
+  status: "approved" | "rejected",
+  request: Request,
+  deps: ApiDeps,
+): Promise<Response> {
+  assertPersistent(deps.store);
+  const donations = await loadDonations(deps.store);
+  if (!donations.some((item) => item.id === donationId)) {
+    throw new HttpError(404, "未找到该捐赠邀请记录");
+  }
+  let reviewNote = "";
+  const rawBody = await readLimitedText(request, BODY_LIMIT);
+  if (rawBody.trim()) {
+    try {
+      const parsed = JSON.parse(rawBody) as unknown;
+      if (isRecord(parsed) && typeof parsed.reviewNote === "string") {
+        reviewNote = parsed.reviewNote.trim().slice(0, 200);
+      }
+    } catch {
+      throw new HttpError(400, "请求体 JSON 无法解析");
+    }
+  }
+  const now = new Date().toISOString();
+  const next = await saveDonations(
+    deps.store,
+    donations.map((item) =>
+      item.id === donationId
+        ? {
+            ...item,
+            status,
+            reviewedAt: now,
+            ...(reviewNote ? { reviewNote } : {}),
+          }
+        : item,
+    ),
+  );
+  return json({ donations: next }, 200, { "cache-control": "no-store" });
+}
+
+async function deleteDonation(donationId: string, deps: ApiDeps): Promise<Response> {
+  assertPersistent(deps.store);
+  const donations = await loadDonations(deps.store);
+  if (!donations.some((item) => item.id === donationId)) {
+    throw new HttpError(404, "未找到该捐赠邀请记录");
+  }
+  const next = await saveDonations(
+    deps.store,
+    donations.filter((item) => item.id !== donationId),
+  );
+  return json({ donations: next }, 200, { "cache-control": "no-store" });
 }
 
 async function loadCatalog(store: CatalogStore): Promise<LoadedCatalog> {

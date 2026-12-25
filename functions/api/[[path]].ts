@@ -29,6 +29,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       if (!kv) throw new Error("SOFTWARE_KV binding is missing");
       await kv.put(`cover:${name}`, value);
     },
+    async getSites() {
+      if (!kv) return null;
+      return (await kv.get("sites")) ?? null;
+    },
+    async putSites(value) {
+      if (!kv) throw new Error("SOFTWARE_KV binding is missing");
+      await kv.put("sites", value);
+    },
+    async getDonations() {
+      if (!kv) return null;
+      return (await kv.get("donations")) ?? null;
+    },
+    async putDonations(value) {
+      if (!kv) throw new Error("SOFTWARE_KV binding is missing");
+      await kv.put("donations", value);
+    },
   };
   return handleApi(context.request, {
     store,
