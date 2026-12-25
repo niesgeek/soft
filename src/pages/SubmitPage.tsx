@@ -55,8 +55,7 @@ function isValidHttps(value: string): boolean {
 
 function toCatalogJson(item: LocalSubmission): string {
   const host = extractDomain(item.homepage || item.downloadUrl);
-  const icon =
-    item.icon || (host ? `https://www.google.com/s2/favicons?domain=${host}&sz=128` : "");
+  const icon = item.icon || (host ? `https://a.favicon.im/${host}` : "");
   return JSON.stringify(
     {
       id: item.slug,

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
-  slugify,
   RECOMMENDATIONS,
   TAGS,
+  slugify,
   type Catalog,
   type Category,
   type Software,
@@ -24,7 +24,13 @@ import {
   type ApproveSubmissionPayload,
   type SubmissionsPayload,
 } from "../lib/api";
+import { compressCoverToDataUrl, faviconImUrl } from "../lib/imageUpload";
+import { NON_SOFTWARE_CATEGORY_IDS, classifySource, countSoftware } from "../lib/picks";
 import { TextLink } from "../lib/router";
+
+type ConsoleTab = "overview" | "submissions" | "software" | "categories";
+type SubmissionFilter = SubmissionStatus | "all";
+type SoftwareStatusFilter = "all" | "enabled" | "disabled" | "no-cover";
 
 type CategoryDraft = {
   creating: boolean;
@@ -54,10 +60,21 @@ type SoftwareDraft = {
   enabled: boolean;
 };
 
-type SubmissionFilter = SubmissionStatus | "all";
+function readInitialTab(): ConsoleTab {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("tab");
+    if (raw === "overview" || raw === "submissions" || raw === "software" || raw === "categories") {
+      return raw;
+    }
+  } catch {
+    // ignore
+  }
+  return "overview";
+}
 
 export function AdminPage() {
   const [authed, setAuthed] = useState(() => Boolean(getToken()));
+  const [activeTab, setActiveTab] = useState<ConsoleTab>(readInitialTab);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -69,10 +86,14 @@ export function AdminPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [categoryDraft, setCategoryDraft] = useState<CategoryDraft | null>(null);
   const [softwareDraft, setSoftwareDraft] = useState<SoftwareDraft | null>(null);
   const [filter, setFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<SoftwareStatusFilter>("all");
   const fileRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!authed) return;
@@ -102,9 +123,20 @@ export function AdminPage() {
 
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(""), 2400);
+    const timer = window.setTimeout(() => setNotice(""), 2600);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  function switchTab(next: ConsoleTab) {
+    setActiveTab(next);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", next);
+      window.history.replaceState({}, "", `${url.pathname}${url.search}`);
+    } catch {
+      // ignore
+    }
+  }
 
   function applyPayload(payload: AdminPayload) {
     setCatalog(payload.catalog);
@@ -185,7 +217,10 @@ export function AdminPage() {
     const categories = categoryDraft.creating
       ? [...catalog.categories, nextCategory]
       : catalog.categories.map((item) => (item.id === id ? nextCategory : item));
-    const ok = await persist({ ...catalog, categories }, categoryDraft.creating ? "已新增分类" : "已更新分类");
+    const ok = await persist(
+      { ...catalog, categories },
+      categoryDraft.creating ? "已新增分类" : "已更新分类",
+    );
     if (ok) setCategoryDraft(null);
   }
 
@@ -200,6 +235,10 @@ export function AdminPage() {
       setError("请填写名称、slug、下载地址和整数排序。");
       return;
     }
+    const resolvedIcon =
+      softwareDraft.icon.trim() ||
+      faviconImUrl(softwareDraft.homepage.trim() || softwareDraft.downloadUrl.trim()) ||
+      "/favicon.svg";
 
     if (softwareDraft.reviewSubmissionId) {
       setBusy(true);
@@ -214,7 +253,7 @@ export function AdminPage() {
               slug,
               description,
               categoryId: softwareDraft.categoryId,
-              icon: softwareDraft.icon.trim(),
+              icon: resolvedIcon,
               cover: softwareDraft.cover.trim(),
               downloadUrl: softwareDraft.downloadUrl.trim(),
               homepage: softwareDraft.homepage.trim(),
@@ -241,7 +280,12 @@ export function AdminPage() {
       return;
     }
 
-    const id = softwareDraft.creating ? uniqueId(slug, catalog.software.map((item) => item.id)) : softwareDraft.id;
+    const id = softwareDraft.creating
+      ? uniqueId(
+          slug,
+          catalog.software.map((item) => item.id),
+        )
+      : softwareDraft.id;
     if (catalog.software.some((item) => item.id !== id && item.slug === slug)) {
       setError("软件 slug 已存在。");
       return;
@@ -252,7 +296,7 @@ export function AdminPage() {
       slug,
       description,
       categoryId: softwareDraft.categoryId,
-      icon: softwareDraft.icon.trim(),
+      icon: resolvedIcon,
       cover: softwareDraft.cover.trim(),
       downloadUrl: softwareDraft.downloadUrl.trim(),
       homepage: softwareDraft.homepage.trim(),
@@ -264,8 +308,49 @@ export function AdminPage() {
     const software = softwareDraft.creating
       ? [...catalog.software, nextItem]
       : catalog.software.map((item) => (item.id === id ? nextItem : item));
-    const ok = await persist({ ...catalog, software }, softwareDraft.creating ? "已新增软件" : "已更新软件");
+    const ok = await persist(
+      { ...catalog, software },
+      softwareDraft.creating ? "已新增软件" : "已更新软件",
+    );
     if (ok) setSoftwareDraft(null);
+  }
+
+  async function onUploadCoverFile(file: File) {
+    if (!softwareDraft) return;
+    setUploadingCover(true);
+    setError("");
+    try {
+      const compressed = await compressCoverToDataUrl(file);
+      const uploaded = await api<{ url: string; size: number }>("/api/admin/covers", {
+        method: "POST",
+        body: JSON.stringify({
+          slug: softwareDraft.slug || softwareDraft.name || "cover",
+          dataUrl: compressed.dataUrl,
+        }),
+      });
+      setSoftwareDraft((prev) => (prev ? { ...prev, cover: uploaded.url } : prev));
+      setNotice(`封面已压缩上传（${Math.max(1, Math.round(uploaded.size / 1024))} KB）`);
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 401) {
+        clearToken();
+        setAuthed(false);
+      }
+      setError(reason instanceof Error ? reason.message : "封面上传失败");
+    } finally {
+      setUploadingCover(false);
+    }
+  }
+
+  function autoFillIcon() {
+    if (!softwareDraft) return;
+    const url = faviconImUrl(softwareDraft.homepage || softwareDraft.downloadUrl);
+    if (!url) {
+      setError("请先填写官网地址或下载地址，再自动获取图标。");
+      return;
+    }
+    setError("");
+    setSoftwareDraft({ ...softwareDraft, icon: url });
+    setNotice("已按域名填充 a.favicon.im 图标地址");
   }
 
   async function refreshSubmissions() {
@@ -286,6 +371,33 @@ export function AdminPage() {
     }
   }
 
+  function openNewSoftwareModal(presetCategoryId?: string) {
+    if (!catalog) return;
+    const targetCat =
+      presetCategoryId && presetCategoryId !== "all"
+        ? presetCategoryId
+        : (catalog.categories[0]?.id ?? "");
+    const sameCatSorts = catalog.software
+      .filter((item) => item.categoryId === targetCat)
+      .map((item) => item.sort);
+    setSoftwareDraft({
+      creating: true,
+      id: "",
+      name: "",
+      slug: "",
+      description: "",
+      categoryId: targetCat,
+      icon: "",
+      cover: "",
+      downloadUrl: "",
+      homepage: "",
+      tags: [],
+      recommendation: undefined,
+      sort: String(nextSort(sameCatSorts)),
+      enabled: true,
+    });
+  }
+
   function openReviewEditor(item: SoftwareSubmission) {
     if (!catalog) return;
     const sameCatSorts = catalog.software
@@ -304,7 +416,7 @@ export function AdminPage() {
       categoryId: catalog.categories.some((c) => c.id === item.categoryId)
         ? item.categoryId
         : (catalog.categories[0]?.id ?? ""),
-      icon: item.icon,
+      icon: item.icon || faviconImUrl(item.homepage || item.downloadUrl),
       cover: item.cover ?? "",
       downloadUrl: item.downloadUrl,
       homepage: item.homepage,
@@ -339,7 +451,10 @@ export function AdminPage() {
   }
 
   async function onRejectSubmission(item: SoftwareSubmission) {
-    const reasonText = window.prompt(`驳回「${item.name}」？可填写驳回说明（留空则直接驳回）：`, "");
+    const reasonText = window.prompt(
+      `驳回「${item.name}」？可填写驳回说明（留空则直接驳回）：`,
+      "",
+    );
     if (reasonText === null) return;
     setBusy(true);
     setError("");
@@ -389,7 +504,7 @@ export function AdminPage() {
     if (!catalog) return;
     const used = catalog.software.filter((item) => item.categoryId === category.id).length;
     if (used > 0) {
-      setError(`「${category.name}」下面还有 ${used} 个软件，请先移走或删除。`);
+      setError(`「${category.name}」下面还有 ${used} 个条目，请先移走或删除。`);
       return;
     }
     if (!window.confirm(`删除分类「${category.name}」？`)) return;
@@ -473,7 +588,7 @@ export function AdminPage() {
         body: JSON.stringify(parsed),
       });
       applyPayload(payload);
-      setNotice("已导入");
+      setNotice("已导入目录");
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 401) {
         clearToken();
@@ -517,21 +632,117 @@ export function AdminPage() {
     return submissions.filter((item) => item.status === submissionFilter);
   }, [submissions, submissionFilter]);
 
+  const sortedCategories = useMemo(() => {
+    if (!catalog) return [];
+    return catalog.categories.toSorted(
+      (a, b) => a.sort - b.sort || a.name.localeCompare(b.name, "zh-CN"),
+    );
+  }, [catalog]);
+
+  const stats = useMemo(() => {
+    if (!catalog) return null;
+    const totalEntries = catalog.software.length;
+    const realSoftwareCount = countSoftware(catalog.software);
+    const navCount = totalEntries - realSoftwareCount;
+    const enabledEntries = catalog.software.filter((s) => s.enabled).length;
+    const disabledEntries = totalEntries - enabledEntries;
+    const enabledCategories = catalog.categories.filter((c) => c.enabled).length;
+    const withCover = catalog.software.filter((s) => Boolean(s.cover?.trim())).length;
+    const coverPct = totalEntries > 0 ? Math.round((withCover / totalEntries) * 100) : 0;
+    const editorPicks = catalog.software.filter((s) => s.recommendation === "编辑精选").length;
+    const hotPicks = catalog.software.filter((s) => s.recommendation === "热门推荐").length;
+
+    const categoryCountsMap = new Map<string, number>();
+    for (const item of catalog.software) {
+      categoryCountsMap.set(item.categoryId, (categoryCountsMap.get(item.categoryId) ?? 0) + 1);
+    }
+    const categoryBars = catalog.categories
+      .map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        enabled: cat.enabled,
+        isNav: NON_SOFTWARE_CATEGORY_IDS.has(cat.id),
+        count: categoryCountsMap.get(cat.id) ?? 0,
+      }))
+      .toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"));
+    const maxCatCount = Math.max(1, ...categoryBars.map((c) => c.count));
+
+    const tagCounts = TAGS.map((tag) => {
+      const count = catalog.software.filter((s) => s.tags?.includes(tag)).length;
+      return { tag, count };
+    }).toSorted((a, b) => b.count - a.count);
+    const maxTagCount = Math.max(1, ...tagCounts.map((t) => t.count));
+
+    let official = 0;
+    let repo = 0;
+    let direct = 0;
+    for (const item of catalog.software) {
+      const kind = classifySource(item).kind;
+      if (kind === "direct") direct += 1;
+      else if (kind === "repo") repo += 1;
+      else official += 1;
+    }
+
+    return {
+      totalEntries,
+      realSoftwareCount,
+      navCount,
+      enabledEntries,
+      disabledEntries,
+      enabledCategories,
+      totalCategories: catalog.categories.length,
+      withCover,
+      coverPct,
+      editorPicks,
+      hotPicks,
+      categoryBars,
+      maxCatCount,
+      tagCounts,
+      maxTagCount,
+      sources: [
+        { key: "official", label: "官方页面", count: official, color: "var(--accent)" },
+        { key: "repo", label: "开源发布", count: repo, color: "#4e89ae" },
+        { key: "direct", label: "安装包直链", count: direct, color: "#d49a42" },
+      ],
+    };
+  }, [catalog]);
+
   const visibleSoftware = useMemo(() => {
     if (!catalog) return [];
     const keyword = filter.trim().toLowerCase();
     return catalog.software
       .toSorted((a, b) => a.sort - b.sort || a.name.localeCompare(b.name, "zh-CN"))
       .filter((item) => {
+        if (categoryFilter !== "all" && item.categoryId !== categoryFilter) return false;
+        if (statusFilter === "enabled" && !item.enabled) return false;
+        if (statusFilter === "disabled" && item.enabled) return false;
+        if (statusFilter === "no-cover" && Boolean(item.cover?.trim())) return false;
         if (!keyword) return true;
-        return [item.name, item.slug, item.description, item.recommendation, ...(item.tags ?? [])].join(" ").toLowerCase().includes(keyword);
+        return [
+          item.name,
+          item.slug,
+          item.description,
+          item.recommendation,
+          item.downloadUrl,
+          ...(item.tags ?? []),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(keyword);
       });
-  }, [catalog, filter]);
+  }, [catalog, filter, categoryFilter, statusFilter]);
+
+  function jumpToCategorySoftware(catId: string) {
+    setCategoryFilter(catId);
+    setStatusFilter("all");
+    setFilter("");
+    switchTab("software");
+  }
 
   return (
     <div className="page-sub">
       <Header />
-      <main className={authed ? "wrap admin-shell" : "wrap admin-shell is-gate"}>
+      <main className={authed ? "wrap admin-shell is-console" : "wrap admin-shell is-gate"}>
         {!authed ? (
           <form className="gate" onSubmit={onLogin}>
             <div className="gate-banner">
@@ -639,31 +850,147 @@ export function AdminPage() {
 
         {authed && !catalog ? (
           <div className="state-box">
-            <p className="state-title">{error || "正在读取目录…"}</p>
+            <p className="state-title">{error || "正在读取控制台数据…"}</p>
           </div>
         ) : null}
 
-        {authed && catalog && meta ? (
-          <>
-            <div className="admin-top">
-              <div>
-                <p className="kicker">CATALOG CONSOLE · 后台管理</p>
-                <h1 className="section-title">分类与软件条目</h1>
-                <p className="status">{storageText(meta.storage, meta.persistent)}</p>
-                {meta.warning ? <p className="warning">{meta.warning}</p> : null}
+        {authed && catalog && meta && stats ? (
+          <div className="console-layout">
+            {/* 左侧控制导航栏 */}
+            <aside className="console-sidebar" aria-label="控制台功能导航">
+              <div className="console-brand">
+                <span className="console-brand-mark" aria-hidden="true">
+                  <BrandLogo />
+                </span>
+                <div>
+                  <strong>软匣控制台</strong>
+                  <span
+                    className={
+                      meta.persistent ? "console-storage-dot is-ok" : "console-storage-dot is-warn"
+                    }
+                  >
+                    {storageShortLabel(meta.storage, meta.persistent)}
+                  </span>
+                </div>
               </div>
-              <div className="admin-actions">
-                <button type="button" className="btn btn-sm btn-outline" onClick={() => void onExport()} disabled={busy}>
-                  导出 JSON
-                </button>
+
+              <nav className="console-nav">
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={busy}
+                  className={activeTab === "overview" ? "console-nav-item is-active" : "console-nav-item"}
+                  onClick={() => switchTab("overview")}
                 >
-                  导入 JSON
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                    <rect x="3" y="3" width="6" height="6" rx="1.6" stroke="currentColor" strokeWidth="1.6" />
+                    <rect x="11" y="3" width="6" height="4" rx="1.6" stroke="currentColor" strokeWidth="1.6" />
+                    <rect x="11" y="9" width="6" height="8" rx="1.6" stroke="currentColor" strokeWidth="1.6" />
+                    <rect x="3" y="11" width="6" height="6" rx="1.6" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                  <span>概览统计</span>
                 </button>
+
+                <button
+                  type="button"
+                  className={activeTab === "submissions" ? "console-nav-item is-active" : "console-nav-item"}
+                  onClick={() => switchTab("submissions")}
+                >
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                    <path
+                      d="M3.5 5.5A1.5 1.5 0 0 1 5 4h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5v-9Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    />
+                    <path
+                      d="M3.5 11.5h3.2l1.2 1.8h4.2l1.2-1.8h3.2"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>投稿审核</span>
+                  {submissionCounts.pending > 0 ? (
+                    <em className="console-nav-badge is-alert">{submissionCounts.pending}</em>
+                  ) : (
+                    <em className="console-nav-badge">{submissionCounts.all}</em>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === "software" ? "console-nav-item is-active" : "console-nav-item"}
+                  onClick={() => switchTab("software")}
+                >
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 6.5 10 3l6 3.5v7L10 17l-6-3.5v-7Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M4 6.5 10 10l6-3.5M10 10v7" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                  <span>管理软件</span>
+                  <em className="console-nav-badge">{stats.realSoftwareCount}</em>
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === "categories" ? "console-nav-item is-active" : "console-nav-item"}
+                  onClick={() => switchTab("categories")}
+                >
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                    <path
+                      d="M3.5 6A1.5 1.5 0 0 1 5 4.5h3.2l1.6 1.8H15A1.5 1.5 0 0 1 16.5 7.8v6.7A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5V6Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>管理分类</span>
+                  <em className="console-nav-badge">{stats.totalCategories}</em>
+                </button>
+              </nav>
+
+              <div className="console-side-tools">
+                <p className="console-side-label">数据维护</p>
+                <div className="console-tool-grid">
+                  <button
+                    type="button"
+                    className="console-tool-btn"
+                    onClick={() => void onExport()}
+                    disabled={busy}
+                  >
+                    导出 JSON
+                  </button>
+                  <button
+                    type="button"
+                    className="console-tool-btn"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={busy}
+                  >
+                    导入 JSON
+                  </button>
+                  <button
+                    type="button"
+                    className="console-tool-btn"
+                    onClick={() => void onReset()}
+                    disabled={busy}
+                  >
+                    恢复初始
+                  </button>
+                  <button
+                    type="button"
+                    className="console-tool-btn is-danger"
+                    onClick={() => {
+                      clearToken();
+                      setAuthed(false);
+                      setCatalog(null);
+                      setSubmissions([]);
+                    }}
+                  >
+                    退出登录
+                  </button>
+                </div>
                 <input
                   ref={fileRef}
                   type="file"
@@ -675,371 +1002,714 @@ export function AdminPage() {
                     if (file) void onImport(file);
                   }}
                 />
-                <button type="button" className="btn btn-sm btn-outline" onClick={() => void onReset()} disabled={busy}>
-                  恢复初始数据
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-ghost"
-                  onClick={() => {
-                    clearToken();
-                    setAuthed(false);
-                    setCatalog(null);
-                    setSubmissions([]);
-                  }}
-                >
-                  退出登录
-                </button>
               </div>
-            </div>
-            {error ? <p className="form-error">{error}</p> : null}
-            {notice ? <p className="form-ok">{notice}</p> : null}
+            </aside>
 
-            <section className="panel review-panel">
-              <div className="panel-head">
-                <div className="review-head-title">
-                  <h2>投稿审核</h2>
-                  {submissionCounts.pending > 0 ? (
-                    <span className="pending-badge">{submissionCounts.pending} 待审核</span>
-                  ) : null}
-                </div>
-                <div className="panel-tools">
-                  <div className="review-tabs" role="tablist" aria-label="投稿状态筛选">
-                    {(
-                      [
-                        ["pending", `待审核 (${submissionCounts.pending})`],
-                        ["approved", `已通过 (${submissionCounts.approved})`],
-                        ["rejected", `已驳回 (${submissionCounts.rejected})`],
-                        ["all", `全部 (${submissionCounts.all})`],
-                      ] as const
-                    ).map(([key, label]) => (
+            {/* 右侧主工作区 */}
+            <div className="console-main">
+              {meta.warning ? <p className="warning console-banner">{meta.warning}</p> : null}
+              {error ? <p className="form-error console-banner">{error}</p> : null}
+              {notice ? <p className="form-ok console-banner">{notice}</p> : null}
+
+              {/* ── 视图 1：概览统计 ── */}
+              {activeTab === "overview" ? (
+                <section className="console-section" aria-label="控制台概览统计">
+                  <div className="console-section-head">
+                    <div>
+                      <p className="kicker">DASHBOARD · 目录概览</p>
+                      <h1 className="section-title">运行状态与收录统计</h1>
+                      <p className="status">
+                        {storageText(meta.storage, meta.persistent)} · 更新于{" "}
+                        {formatSubmissionTime(catalog.updatedAt)}
+                      </p>
+                    </div>
+                    <div className="admin-actions">
+                      {submissionCounts.pending > 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline"
+                          onClick={() => {
+                            setSubmissionFilter("pending");
+                            switchTab("submissions");
+                          }}
+                        >
+                          处理 {submissionCounts.pending} 条待审 →
+                        </button>
+                      ) : null}
                       <button
-                        key={key}
                         type="button"
-                        role="tab"
-                        aria-selected={submissionFilter === key}
-                        className={submissionFilter === key ? "review-tab is-active" : "review-tab"}
-                        onClick={() => setSubmissionFilter(key)}
+                        className="btn btn-sm btn-primary"
+                        disabled={busy || catalog.categories.length === 0}
+                        onClick={() => openNewSoftwareModal()}
                       >
-                        {label}
+                        + 新增软件
                       </button>
-                    ))}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline"
-                    disabled={busy}
-                    onClick={() => void refreshSubmissions()}
-                  >
-                    刷新队列
-                  </button>
-                </div>
-              </div>
 
-              {visibleSubmissions.length === 0 ? (
-                <p className="review-empty">
-                  {submissionFilter === "pending"
-                    ? "当前没有待审核的软件投稿。"
-                    : "该状态下暂无投稿记录。"}
-                </p>
-              ) : (
-                <div className="review-list">
-                  {visibleSubmissions.map((item) => {
-                    const categoryName =
-                      catalog.categories.find((cat) => cat.id === item.categoryId)?.name ??
-                      item.categoryId;
-                    const statusLabel =
-                      item.status === "pending"
-                        ? "待审核"
-                        : item.status === "approved"
-                          ? "已通过"
-                          : "已驳回";
-                    return (
-                      <article key={item.id} className={`review-card status-${item.status}`}>
-                        <div className="review-card-main">
-                          <div className="review-card-head">
-                            <div className="icon-plate tiny">
-                              <Icon src={item.icon} name={item.name} />
-                            </div>
-                            <div className="review-card-title">
-                              <div className="review-title-line">
-                                <strong>{item.name}</strong>
-                                <span className={`review-status-pill is-${item.status}`}>
-                                  {statusLabel}
-                                </span>
-                                <code className="review-code">{item.code}</code>
-                              </div>
-                              <p className="review-meta">
-                                {categoryName} · 提交于 {formatSubmissionTime(item.createdAt)}
-                                {(item.tags ?? []).map((t) => ` · ${t}`).join("")}
-                              </p>
-                            </div>
-                          </div>
+                  {/* 6 张 KPI 卡片 */}
+                  <div className="kpi-grid">
+                    <button
+                      type="button"
+                      className="kpi-card"
+                      onClick={() => {
+                        setCategoryFilter("all");
+                        setStatusFilter("all");
+                        switchTab("software");
+                      }}
+                    >
+                      <span className="kpi-label">精选软件</span>
+                      <strong className="kpi-value">{stats.realSoftwareCount}</strong>
+                      <span className="kpi-sub">
+                        另含导航与合集 {stats.navCount} 项
+                      </span>
+                    </button>
 
-                          <p className="review-desc">{item.description}</p>
+                    <button
+                      type="button"
+                      className={
+                        submissionCounts.pending > 0 ? "kpi-card is-highlight" : "kpi-card"
+                      }
+                      onClick={() => {
+                        setSubmissionFilter("pending");
+                        switchTab("submissions");
+                      }}
+                    >
+                      <span className="kpi-label">待审核投稿</span>
+                      <strong className="kpi-value">{submissionCounts.pending}</strong>
+                      <span className="kpi-sub">
+                        累计收到 {submissionCounts.all} 条推荐
+                      </span>
+                    </button>
 
-                          <div className="review-links">
-                            <a
-                              href={item.downloadUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-link"
-                            >
-                              下载源：{item.downloadUrl} ↗
-                            </a>
-                            {item.homepage && item.homepage !== item.downloadUrl ? (
-                              <a
-                                href={item.homepage}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-link"
-                              >
-                                官网：{item.homepage} ↗
-                              </a>
-                            ) : null}
-                            {item.cover ? (
-                              <a
-                                href={item.cover}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-link"
-                              >
-                                封面图：{item.cover} ↗
-                              </a>
-                            ) : null}
-                          </div>
+                    <button
+                      type="button"
+                      className="kpi-card"
+                      onClick={() => switchTab("categories")}
+                    >
+                      <span className="kpi-label">启用分类</span>
+                      <strong className="kpi-value">
+                        {stats.enabledCategories}
+                        <small>/{stats.totalCategories}</small>
+                      </strong>
+                      <span className="kpi-sub">前台可见场景目录</span>
+                    </button>
 
-                          {item.note ? (
-                            <p className="review-note-box">
-                              <b>投稿说明：</b>
-                              {item.note}
-                            </p>
-                          ) : null}
-                          {item.reviewNote ? (
-                            <p className="review-note-box is-admin">
-                              <b>审核备注：</b>
-                              {item.reviewNote}
-                            </p>
-                          ) : null}
+                    <button
+                      type="button"
+                      className="kpi-card"
+                      onClick={() => {
+                        setCategoryFilter("all");
+                        setStatusFilter(stats.coverPct < 100 ? "no-cover" : "all");
+                        switchTab("software");
+                      }}
+                    >
+                      <span className="kpi-label">实景封面覆盖</span>
+                      <strong className="kpi-value">
+                        {stats.coverPct}
+                        <small>%</small>
+                      </strong>
+                      <span className="kpi-sub">
+                        {stats.withCover} / {stats.totalEntries} 条已有封面
+                      </span>
+                    </button>
+
+                    <div className="kpi-card is-static">
+                      <span className="kpi-label">推荐栏目</span>
+                      <strong className="kpi-value">{stats.editorPicks + stats.hotPicks}</strong>
+                      <span className="kpi-sub">
+                        编辑精选 {stats.editorPicks} · 热门 {stats.hotPicks}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="kpi-card"
+                      onClick={() => {
+                        setCategoryFilter("all");
+                        setStatusFilter(stats.disabledEntries > 0 ? "disabled" : "enabled");
+                        switchTab("software");
+                      }}
+                    >
+                      <span className="kpi-label">上架状态</span>
+                      <strong className="kpi-value">{stats.enabledEntries}</strong>
+                      <span className="kpi-sub">
+                        {stats.disabledEntries > 0
+                          ? `另有 ${stats.disabledEntries} 条已下架`
+                          : "全部条目均为上架状态"}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* 统计图表区 */}
+                  <div className="charts-grid">
+                    {/* 图表 1：各场景分类分布横向柱图 */}
+                    <article className="chart-card chart-card-wide">
+                      <div className="chart-card-head">
+                        <div>
+                          <h2>场景分类收录分布</h2>
+                          <p>点击任意分类条可直达「管理软件」并按该分类筛选</p>
                         </div>
+                        <span className="chart-total">{stats.totalEntries} 条总收录</span>
+                      </div>
+                      <div className="bar-chart">
+                        {stats.categoryBars.map((bar) => {
+                          const pct = Math.round((bar.count / stats.maxCatCount) * 100);
+                          return (
+                            <button
+                              key={bar.id}
+                              type="button"
+                              className={bar.enabled ? "bar-row" : "bar-row is-dim"}
+                              onClick={() => jumpToCategorySoftware(bar.id)}
+                            >
+                              <span className="bar-name">
+                                {bar.name}
+                                {bar.isNav ? <em>不计软件数</em> : null}
+                              </span>
+                              <span className="bar-track" aria-hidden="true">
+                                <span
+                                  className={bar.isNav ? "bar-fill is-muted" : "bar-fill"}
+                                  style={{ width: `${Math.max(4, pct)}%` }}
+                                />
+                              </span>
+                              <span className="bar-num">{bar.count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </article>
 
-                        <div className="review-card-actions">
-                          {item.status !== "approved" ? (
-                            <>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-primary"
-                                disabled={busy}
-                                onClick={() => openReviewEditor(item)}
-                              >
-                                编辑并上架
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-outline"
-                                disabled={busy}
-                                onClick={() => void quickApproveSubmission(item)}
-                              >
-                                直接通过
-                              </button>
-                            </>
-                          ) : null}
-                          {item.status === "pending" ? (
+                    {/* 图表 2：下载来源环形图 */}
+                    <article className="chart-card">
+                      <div className="chart-card-head">
+                        <div>
+                          <h2>下载源类型占比</h2>
+                          <p>官方页面、开源发布与直链分布</p>
+                        </div>
+                      </div>
+                      <SourceDonut total={stats.totalEntries} segments={stats.sources} />
+                    </article>
+
+                    {/* 图表 3：属性标签分布 */}
+                    <article className="chart-card">
+                      <div className="chart-card-head">
+                        <div>
+                          <h2>属性标签分布</h2>
+                          <p>开源、免费、便携与装机必备统计</p>
+                        </div>
+                      </div>
+                      <div className="bar-chart is-compact">
+                        {stats.tagCounts.map((item) => {
+                          const pct = Math.round((item.count / stats.maxTagCount) * 100);
+                          const share =
+                            stats.totalEntries > 0
+                              ? Math.round((item.count / stats.totalEntries) * 100)
+                              : 0;
+                          return (
+                            <div key={item.tag} className="bar-row is-static">
+                              <span className="bar-name">{item.tag}</span>
+                              <span className="bar-track" aria-hidden="true">
+                                <span
+                                  className="bar-fill is-alt"
+                                  style={{ width: `${Math.max(4, pct)}%` }}
+                                />
+                              </span>
+                              <span className="bar-num">
+                                {item.count} <small>({share}%)</small>
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </article>
+                  </div>
+                </section>
+              ) : null}
+
+              {/* ── 视图 2：投稿审核 ── */}
+              {activeTab === "submissions" ? (
+                <section className="console-section" aria-label="投稿审核">
+                  <div className="console-section-head">
+                    <div>
+                      <p className="kicker">SUBMISSION REVIEW · 社区推荐</p>
+                      <div className="review-head-title">
+                        <h1 className="section-title">投稿审核</h1>
+                        {submissionCounts.pending > 0 ? (
+                          <span className="pending-badge">{submissionCounts.pending} 待审核</span>
+                        ) : null}
+                      </div>
+                      <p className="status">
+                        核验官方下载源后可直接通过，或点击「编辑并上架」上传截图与补全信息。
+                      </p>
+                    </div>
+                    <div className="panel-tools">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        disabled={busy}
+                        onClick={() => void refreshSubmissions()}
+                      >
+                        刷新队列
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="panel">
+                    <div className="review-toolbar">
+                      <div className="review-tabs" role="tablist" aria-label="投稿状态筛选">
+                        {(
+                          [
+                            ["pending", `待审核 (${submissionCounts.pending})`],
+                            ["approved", `已通过 (${submissionCounts.approved})`],
+                            ["rejected", `已驳回 (${submissionCounts.rejected})`],
+                            ["all", `全部 (${submissionCounts.all})`],
+                          ] as const
+                        ).map(([key, label]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={submissionFilter === key}
+                            className={
+                              submissionFilter === key ? "review-tab is-active" : "review-tab"
+                            }
+                            onClick={() => setSubmissionFilter(key)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {visibleSubmissions.length === 0 ? (
+                      <p className="review-empty">
+                        {submissionFilter === "pending"
+                          ? "当前没有待审核的软件投稿。"
+                          : "该状态下暂无投稿记录。"}
+                      </p>
+                    ) : (
+                      <div className="review-list">
+                        {visibleSubmissions.map((item) => {
+                          const categoryName =
+                            catalog.categories.find((cat) => cat.id === item.categoryId)?.name ??
+                            item.categoryId;
+                          const statusLabel =
+                            item.status === "pending"
+                              ? "待审核"
+                              : item.status === "approved"
+                                ? "已通过"
+                                : "已驳回";
+                          return (
+                            <article key={item.id} className={`review-card status-${item.status}`}>
+                              <div className="review-card-main">
+                                <div className="review-card-head">
+                                  <div className="icon-plate tiny">
+                                    <Icon src={item.icon} name={item.name} />
+                                  </div>
+                                  <div className="review-card-title">
+                                    <div className="review-title-line">
+                                      <strong>{item.name}</strong>
+                                      <span className={`review-status-pill is-${item.status}`}>
+                                        {statusLabel}
+                                      </span>
+                                      <code className="review-code">{item.code}</code>
+                                    </div>
+                                    <p className="review-meta">
+                                      {categoryName} · 提交于 {formatSubmissionTime(item.createdAt)}
+                                      {(item.tags ?? []).map((t) => ` · ${t}`).join("")}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <p className="review-desc">{item.description}</p>
+
+                                <div className="review-links">
+                                  <a
+                                    href={item.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-link"
+                                  >
+                                    下载源：{item.downloadUrl} ↗
+                                  </a>
+                                  {item.homepage && item.homepage !== item.downloadUrl ? (
+                                    <a
+                                      href={item.homepage}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-link"
+                                    >
+                                      官网：{item.homepage} ↗
+                                    </a>
+                                  ) : null}
+                                  {item.cover ? (
+                                    <a
+                                      href={item.cover}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-link"
+                                    >
+                                      封面图：{item.cover} ↗
+                                    </a>
+                                  ) : null}
+                                </div>
+
+                                {item.note ? (
+                                  <p className="review-note-box">
+                                    <b>投稿说明：</b>
+                                    {item.note}
+                                  </p>
+                                ) : null}
+                                {item.reviewNote ? (
+                                  <p className="review-note-box is-admin">
+                                    <b>审核备注：</b>
+                                    {item.reviewNote}
+                                  </p>
+                                ) : null}
+                              </div>
+
+                              <div className="review-card-actions">
+                                {item.status !== "approved" ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-primary"
+                                      disabled={busy}
+                                      onClick={() => openReviewEditor(item)}
+                                    >
+                                      编辑并上架
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline"
+                                      disabled={busy}
+                                      onClick={() => void quickApproveSubmission(item)}
+                                    >
+                                      直接通过
+                                    </button>
+                                  </>
+                                ) : null}
+                                {item.status === "pending" ? (
+                                  <button
+                                    type="button"
+                                    className="text-btn danger"
+                                    disabled={busy}
+                                    onClick={() => void onRejectSubmission(item)}
+                                  >
+                                    驳回
+                                  </button>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  className="text-btn danger"
+                                  disabled={busy}
+                                  onClick={() => void onDeleteSubmission(item)}
+                                >
+                                  删除
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              ) : null}
+
+              {/* ── 视图 3：管理软件 ── */}
+              {activeTab === "software" ? (
+                <section className="console-section" aria-label="管理软件">
+                  <div className="console-section-head">
+                    <div>
+                      <p className="kicker">SOFTWARE CATALOG · 条目维护</p>
+                      <h1 className="section-title">管理软件</h1>
+                      <p className="status">
+                        当前匹配 {visibleSoftware.length} 条（精选软件 {stats.realSoftwareCount} 款
+                        · 导航与合集 {stats.navCount} 项）
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      disabled={busy || catalog.categories.length === 0}
+                      onClick={() => openNewSoftwareModal(categoryFilter)}
+                    >
+                      + 新增软件
+                    </button>
+                  </div>
+
+                  <div className="panel">
+                    <div className="console-filter-bar">
+                      <input
+                        className="console-search-input"
+                        value={filter}
+                        onChange={(event) => setFilter(event.target.value)}
+                        placeholder="搜索软件名、Slug、简介或域名…"
+                        aria-label="筛选软件"
+                      />
+                      <select
+                        value={categoryFilter}
+                        onChange={(event) => setCategoryFilter(event.target.value)}
+                        aria-label="按分类筛选"
+                      >
+                        <option value="all">全部分类（{sortedCategories.length}）</option>
+                        {sortedCategories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={statusFilter}
+                        onChange={(event) =>
+                          setStatusFilter(event.target.value as SoftwareStatusFilter)
+                        }
+                        aria-label="按状态筛选"
+                      >
+                        <option value="all">全部状态</option>
+                        <option value="enabled">仅已上架</option>
+                        <option value="disabled">仅已下架</option>
+                        <option value="no-cover">缺少封面截图</option>
+                      </select>
+                      {filter || categoryFilter !== "all" || statusFilter !== "all" ? (
+                        <button
+                          type="button"
+                          className="text-btn"
+                          onClick={() => {
+                            setFilter("");
+                            setCategoryFilter("all");
+                            setStatusFilter("all");
+                          }}
+                        >
+                          重置筛选
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {visibleSoftware.length === 0 ? (
+                      <p className="review-empty">没有符合当前筛选条件的软件条目。</p>
+                    ) : (
+                      <div className="admin-list">
+                        {visibleSoftware.map((item) => {
+                          const categoryName =
+                            catalog.categories.find((category) => category.id === item.categoryId)
+                              ?.name ?? "未分类";
+                          return (
+                            <article
+                              key={item.id}
+                              className={item.enabled ? "admin-row" : "admin-row off"}
+                            >
+                              <div className="admin-software">
+                                {item.cover ? (
+                                  <img
+                                    className="admin-cover-thumb"
+                                    src={item.cover}
+                                    alt=""
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <div className="admin-cover-thumb is-empty" aria-hidden="true">
+                                    无图
+                                  </div>
+                                )}
+                                <div className="icon-plate tiny">
+                                  <Icon src={item.icon} name={item.name} />
+                                </div>
+                                <div className="admin-software-copy">
+                                  <strong>{item.name}</strong>
+                                  <p>
+                                    {categoryName} · {item.slug} · 排序 {item.sort}
+                                    {[item.recommendation, ...(item.tags ?? [])]
+                                      .filter(Boolean)
+                                      .map((value) => ` · ${value}`)}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="row-actions">
+                                <button
+                                  type="button"
+                                  className="text-btn"
+                                  onClick={() => void toggleSoftware(item)}
+                                >
+                                  {item.enabled ? "下架" : "上架"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="text-btn"
+                                  onClick={() =>
+                                    setSoftwareDraft({
+                                      creating: false,
+                                      id: item.id,
+                                      name: item.name,
+                                      slug: item.slug,
+                                      description: item.description,
+                                      categoryId: item.categoryId,
+                                      icon: item.icon,
+                                      cover: item.cover ?? "",
+                                      downloadUrl: item.downloadUrl,
+                                      homepage: item.homepage,
+                                      tags: item.tags ?? [],
+                                      recommendation: item.recommendation,
+                                      sort: String(item.sort),
+                                      enabled: item.enabled,
+                                    })
+                                  }
+                                >
+                                  编辑
+                                </button>
+                                <button
+                                  type="button"
+                                  className="text-btn danger"
+                                  onClick={() => void removeSoftware(item)}
+                                >
+                                  删除
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              ) : null}
+
+              {/* ── 视图 4：管理分类 ── */}
+              {activeTab === "categories" ? (
+                <section className="console-section" aria-label="管理分类">
+                  <div className="console-section-head">
+                    <div>
+                      <p className="kicker">CATEGORY DIRECTORY · 场景分组</p>
+                      <h1 className="section-title">管理分类</h1>
+                      <p className="status">
+                        共 {stats.totalCategories} 个分类，已启用 {stats.enabledCategories} 个
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      disabled={busy}
+                      onClick={() =>
+                        setCategoryDraft({
+                          creating: true,
+                          id: "",
+                          name: "",
+                          slug: "",
+                          description: "",
+                          sort: String(nextSort(catalog.categories.map((item) => item.sort))),
+                          enabled: true,
+                        })
+                      }
+                    >
+                      + 新增分类
+                    </button>
+                  </div>
+
+                  <div className="category-manage-grid">
+                    {sortedCategories.map((category) => {
+                      const count = catalog.software.filter(
+                        (s) => s.categoryId === category.id,
+                      ).length;
+                      const isNav = NON_SOFTWARE_CATEGORY_IDS.has(category.id);
+                      return (
+                        <article
+                          key={category.id}
+                          className={
+                            category.enabled ? "category-manage-card" : "category-manage-card off"
+                          }
+                        >
+                          <div className="category-manage-top">
+                            <div>
+                              <strong>{category.name}</strong>
+                              <span className="category-slug-meta">
+                                {category.slug} · 排序 {category.sort}
+                              </span>
+                            </div>
                             <button
                               type="button"
-                              className="text-btn danger"
-                              disabled={busy}
-                              onClick={() => void onRejectSubmission(item)}
+                              className="category-count-pill"
+                              onClick={() => jumpToCategorySoftware(category.id)}
+                              title="查看该分类下条目"
                             >
-                              驳回
+                              {count} {isNav ? "项" : "款"} →
                             </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            className="text-btn danger"
-                            disabled={busy}
-                            onClick={() => void onDeleteSubmission(item)}
-                          >
-                            删除
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <section className="panel">
-              <div className="panel-head">
-                <h2>分类</h2>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary"
-                  disabled={busy}
-                  onClick={() =>
-                    setCategoryDraft({
-                      creating: true,
-                      id: "",
-                      name: "",
-                      slug: "",
-                      description: "",
-                      sort: String(nextSort(catalog.categories.map((item) => item.sort))),
-                      enabled: true,
-                    })
-                  }
-                >
-                  + 新增分类
-                </button>
-              </div>
-              <div className="admin-list">
-                {catalog.categories
-                  .toSorted((a, b) => a.sort - b.sort || a.name.localeCompare(b.name, "zh-CN"))
-                  .map((category) => (
-                    <article key={category.id} className={category.enabled ? "admin-row" : "admin-row off"}>
-                      <div>
-                        <strong>{category.name}</strong>
-                        <p>
-                          {category.slug} · 排序 {category.sort}
-                          {category.description ? ` · ${category.description}` : ""}
-                        </p>
-                      </div>
-                      <div className="row-actions">
-                        <button type="button" className="text-btn" onClick={() => void toggleCategory(category)}>
-                          {category.enabled ? "隐藏" : "显示"}
-                        </button>
-                        <button
-                          type="button"
-                          className="text-btn"
-                          onClick={() =>
-                            setCategoryDraft({
-                              creating: false,
-                              id: category.id,
-                              name: category.name,
-                              slug: category.slug,
-                              description: category.description,
-                              sort: String(category.sort),
-                              enabled: category.enabled,
-                            })
-                          }
-                        >
-                          编辑
-                        </button>
-                        <button type="button" className="text-btn danger" onClick={() => void removeCategory(category)}>
-                          删除
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-              </div>
-            </section>
-
-            <section className="panel">
-              <div className="panel-head">
-                <h2>软件</h2>
-                <div className="panel-tools">
-                  <input
-                    value={filter}
-                    onChange={(event) => setFilter(event.target.value)}
-                    placeholder="筛选名称"
-                    aria-label="筛选软件"
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-primary"
-                    disabled={busy || catalog.categories.length === 0}
-                    onClick={() =>
-                      setSoftwareDraft({
-                        creating: true,
-                        id: "",
-                        name: "",
-                        slug: "",
-                        description: "",
-                        categoryId: catalog.categories[0]?.id ?? "",
-                        icon: "",
-                        cover: "",
-                        downloadUrl: "",
-                        homepage: "",
-                        tags: [],
-                        recommendation: undefined,
-                        sort: String(nextSort(catalog.software.map((item) => item.sort))),
-                        enabled: true,
-                      })
-                    }
-                  >
-                    + 新增软件
-                  </button>
-                </div>
-              </div>
-              <div className="admin-list">
-                {visibleSoftware.map((item) => {
-                  const categoryName =
-                    catalog.categories.find((category) => category.id === item.categoryId)?.name ??
-                    "未分类";
-                  return (
-                    <article key={item.id} className={item.enabled ? "admin-row" : "admin-row off"}>
-                      <div className="admin-software">
-                        <div className="icon-plate tiny">
-                          <Icon src={item.icon} name={item.name} />
-                        </div>
-                        <div>
-                          <strong>{item.name}</strong>
-                          <p>
-                            {categoryName} · {item.slug} · 排序 {item.sort}
-                            {[item.recommendation, ...(item.tags ?? [])].filter(Boolean).map(value => ` · ${value}`)}
+                          </div>
+                          <p className="category-manage-desc">
+                            {category.description || "暂无分类简介"}
                           </p>
-                        </div>
-                      </div>
-                      <div className="row-actions">
-                        <button type="button" className="text-btn" onClick={() => void toggleSoftware(item)}>
-                          {item.enabled ? "下架" : "上架"}
-                        </button>
-                        <button
-                          type="button"
-                          className="text-btn"
-                          onClick={() =>
-                            setSoftwareDraft({
-                              creating: false,
-                              id: item.id,
-                              name: item.name,
-                              slug: item.slug,
-                              description: item.description,
-                              categoryId: item.categoryId,
-                              icon: item.icon,
-                              cover: item.cover ?? "",
-                              downloadUrl: item.downloadUrl,
-                              homepage: item.homepage,
-                              tags: item.tags ?? [],
-                              recommendation: item.recommendation,
-                              sort: String(item.sort),
-                              enabled: item.enabled,
-                            })
-                          }
-                        >
-                          编辑
-                        </button>
-                        <button type="button" className="text-btn danger" onClick={() => void removeSoftware(item)}>
-                          删除
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          </>
+                          <div className="category-manage-foot">
+                            <span
+                              className={
+                                category.enabled
+                                  ? "review-status-pill is-approved"
+                                  : "review-status-pill is-rejected"
+                              }
+                            >
+                              {category.enabled ? "前台显示" : "已隐藏"}
+                            </span>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="text-btn"
+                                onClick={() => void toggleCategory(category)}
+                              >
+                                {category.enabled ? "隐藏" : "显示"}
+                              </button>
+                              <button
+                                type="button"
+                                className="text-btn"
+                                onClick={() =>
+                                  setCategoryDraft({
+                                    creating: false,
+                                    id: category.id,
+                                    name: category.name,
+                                    slug: category.slug,
+                                    description: category.description,
+                                    sort: String(category.sort),
+                                    enabled: category.enabled,
+                                  })
+                                }
+                              >
+                                编辑
+                              </button>
+                              <button
+                                type="button"
+                                className="text-btn danger"
+                                onClick={() => void removeCategory(category)}
+                              >
+                                删除
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </main>
-      <Footer />
+      <Footer
+        totalSoftware={countSoftware(catalog?.software)}
+        totalCategories={catalog?.categories.length ?? 0}
+      />
 
       {categoryDraft ? (
-        <Modal title={categoryDraft.creating ? "新增分类" : "编辑分类"} onClose={() => setCategoryDraft(null)}>
+        <Modal
+          title={categoryDraft.creating ? "新增分类" : "编辑分类"}
+          onClose={() => setCategoryDraft(null)}
+        >
           <form className="stack" onSubmit={(event) => void saveCategory(event)}>
             <label>
               名称
               <input
                 value={categoryDraft.name}
-                onChange={(event) => setCategoryDraft({ ...categoryDraft, name: event.target.value })}
+                onChange={(event) =>
+                  setCategoryDraft({ ...categoryDraft, name: event.target.value })
+                }
                 required
               />
             </label>
@@ -1047,7 +1717,9 @@ export function AdminPage() {
               Slug
               <input
                 value={categoryDraft.slug}
-                onChange={(event) => setCategoryDraft({ ...categoryDraft, slug: event.target.value })}
+                onChange={(event) =>
+                  setCategoryDraft({ ...categoryDraft, slug: event.target.value })
+                }
                 placeholder="system"
                 required
               />
@@ -1067,7 +1739,9 @@ export function AdminPage() {
               <input
                 inputMode="numeric"
                 value={categoryDraft.sort}
-                onChange={(event) => setCategoryDraft({ ...categoryDraft, sort: event.target.value })}
+                onChange={(event) =>
+                  setCategoryDraft({ ...categoryDraft, sort: event.target.value })
+                }
                 required
               />
             </label>
@@ -1082,7 +1756,11 @@ export function AdminPage() {
               在前台显示
             </label>
             <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setCategoryDraft(null)}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setCategoryDraft(null)}
+              >
                 取消
               </button>
               <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -1109,7 +1787,9 @@ export function AdminPage() {
               名称
               <input
                 value={softwareDraft.name}
-                onChange={(event) => setSoftwareDraft({ ...softwareDraft, name: event.target.value })}
+                onChange={(event) =>
+                  setSoftwareDraft({ ...softwareDraft, name: event.target.value })
+                }
                 required
               />
             </label>
@@ -1117,7 +1797,9 @@ export function AdminPage() {
               Slug
               <input
                 value={softwareDraft.slug}
-                onChange={(event) => setSoftwareDraft({ ...softwareDraft, slug: event.target.value })}
+                onChange={(event) =>
+                  setSoftwareDraft({ ...softwareDraft, slug: event.target.value })
+                }
                 required
               />
             </label>
@@ -1139,7 +1821,7 @@ export function AdminPage() {
                   setSoftwareDraft({ ...softwareDraft, categoryId: event.target.value })
                 }
               >
-                {catalog.categories.map((category) => (
+                {sortedCategories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
                   </option>
@@ -1148,39 +1830,40 @@ export function AdminPage() {
             </label>
             <fieldset className="admin-tags">
               <legend>软件标签</legend>
-              {TAGS.map(tag => (
+              {TAGS.map((tag) => (
                 <label className="check" key={tag}>
-                  <input type="checkbox" checked={softwareDraft.tags.includes(tag)}
-                    onChange={event => setSoftwareDraft({ ...softwareDraft, tags: event.target.checked
-                      ? [...softwareDraft.tags, tag] : softwareDraft.tags.filter(value => value !== tag) })} />
+                  <input
+                    type="checkbox"
+                    checked={softwareDraft.tags.includes(tag)}
+                    onChange={(event) =>
+                      setSoftwareDraft({
+                        ...softwareDraft,
+                        tags: event.target.checked
+                          ? [...softwareDraft.tags, tag]
+                          : softwareDraft.tags.filter((value) => value !== tag),
+                      })
+                    }
+                  />
                   {tag}
                 </label>
               ))}
             </fieldset>
             <label>
               首页推荐
-              <select value={softwareDraft.recommendation ?? ""} onChange={event => setSoftwareDraft({
-                ...softwareDraft, recommendation: RECOMMENDATIONS.find(value => value === event.target.value),
-              })}>
+              <select
+                value={softwareDraft.recommendation ?? ""}
+                onChange={(event) =>
+                  setSoftwareDraft({
+                    ...softwareDraft,
+                    recommendation: RECOMMENDATIONS.find((value) => value === event.target.value),
+                  })
+                }
+              >
                 <option value="">不推荐</option>
-                {RECOMMENDATIONS.map(value => <option key={value}>{value}</option>)}
+                {RECOMMENDATIONS.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
               </select>
-            </label>
-            <label>
-              图标地址
-              <input
-                value={softwareDraft.icon}
-                onChange={(event) => setSoftwareDraft({ ...softwareDraft, icon: event.target.value })}
-                placeholder="https:// 或 /icons/..."
-              />
-            </label>
-            <label>
-              封面截图（可选）
-              <input
-                value={softwareDraft.cover}
-                onChange={(event) => setSoftwareDraft({ ...softwareDraft, cover: event.target.value })}
-                placeholder="https:// 或 /covers/..."
-              />
             </label>
             <label>
               下载地址
@@ -1196,15 +1879,101 @@ export function AdminPage() {
               官网（可选）
               <input
                 value={softwareDraft.homepage}
-                onChange={(event) => setSoftwareDraft({ ...softwareDraft, homepage: event.target.value })}
+                onChange={(event) =>
+                  setSoftwareDraft({ ...softwareDraft, homepage: event.target.value })
+                }
               />
             </label>
+
+            {/* 图标地址 + 一键 a.favicon.im 获取 */}
+            <div className="media-field-group">
+              <div className="media-field-head">
+                <span>图标地址（留空默认用 a.favicon.im）</span>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={autoFillIcon}
+                >
+                  自动获取图标
+                </button>
+              </div>
+              <div className="icon-input-row">
+                <div className="icon-plate tiny">
+                  <Icon
+                    src={
+                      softwareDraft.icon ||
+                      faviconImUrl(softwareDraft.homepage || softwareDraft.downloadUrl)
+                    }
+                    name={softwareDraft.name || "S"}
+                  />
+                </div>
+                <input
+                  value={softwareDraft.icon}
+                  onChange={(event) =>
+                    setSoftwareDraft({ ...softwareDraft, icon: event.target.value })
+                  }
+                  placeholder="https://a.favicon.im/example.com 或 /icons/..."
+                />
+              </div>
+            </div>
+
+            {/* 封面截图 + 本地上传压缩 WebP + 实时预览 */}
+            <div className="media-field-group">
+              <div className="media-field-head">
+                <span>封面截图（16:9，可选）</span>
+                <div className="row-actions">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    disabled={uploadingCover || busy}
+                    onClick={() => coverInputRef.current?.click()}
+                  >
+                    {uploadingCover ? "压缩上传中…" : "上传本地截图"}
+                  </button>
+                  {softwareDraft.cover ? (
+                    <button
+                      type="button"
+                      className="text-btn danger"
+                      onClick={() => setSoftwareDraft({ ...softwareDraft, cover: "" })}
+                    >
+                      清空
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void onUploadCoverFile(file);
+                }}
+              />
+              <input
+                value={softwareDraft.cover}
+                onChange={(event) =>
+                  setSoftwareDraft({ ...softwareDraft, cover: event.target.value })
+                }
+                placeholder="上传自动填入 /api/covers/... 或手填 https:// 截图链接"
+              />
+              {softwareDraft.cover ? (
+                <div className="modal-cover-preview">
+                  <img src={softwareDraft.cover} alt="封面截图预览" />
+                </div>
+              ) : null}
+            </div>
+
             <label>
               排序
               <input
                 inputMode="numeric"
                 value={softwareDraft.sort}
-                onChange={(event) => setSoftwareDraft({ ...softwareDraft, sort: event.target.value })}
+                onChange={(event) =>
+                  setSoftwareDraft({ ...softwareDraft, sort: event.target.value })
+                }
                 required
               />
             </label>
@@ -1219,16 +1988,94 @@ export function AdminPage() {
               在前台显示
             </label>
             <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setSoftwareDraft(null)}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setSoftwareDraft(null)}
+              >
                 取消
               </button>
-              <button type="submit" className="btn btn-primary" disabled={busy}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={busy || uploadingCover}
+              >
                 {softwareDraft.reviewSubmissionId ? "通过并上架" : "保存软件"}
               </button>
             </div>
           </form>
         </Modal>
       ) : null}
+    </div>
+  );
+}
+
+function SourceDonut({
+  total,
+  segments,
+}: {
+  total: number;
+  segments: Array<{ key: string; label: string; count: number; color: string }>;
+}) {
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+
+  return (
+    <div className="donut-wrap">
+      <div className="donut-svg-box">
+        <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+          <circle
+            cx="70"
+            cy="70"
+            r={radius}
+            fill="none"
+            stroke="var(--surface)"
+            strokeWidth="16"
+          />
+          {total > 0
+            ? segments.map((seg) => {
+                const length = (seg.count / total) * circumference;
+                const dashArray = `${length} ${Math.max(0, circumference - length)}`;
+                const currentOffset = offset;
+                offset += length;
+                if (seg.count === 0) return null;
+                return (
+                  <circle
+                    key={seg.key}
+                    cx="70"
+                    cy="70"
+                    r={radius}
+                    fill="none"
+                    stroke={seg.color}
+                    strokeWidth="16"
+                    strokeDasharray={dashArray}
+                    strokeDashoffset={-currentOffset}
+                    transform="rotate(-90 70 70)"
+                  />
+                );
+              })
+            : null}
+        </svg>
+        <div className="donut-center">
+          <strong>{total}</strong>
+          <span>全部条目</span>
+        </div>
+      </div>
+
+      <ul className="donut-legend">
+        {segments.map((seg) => {
+          const pct = total > 0 ? Math.round((seg.count / total) * 100) : 0;
+          return (
+            <li key={seg.key}>
+              <span className="donut-dot" style={{ background: seg.color }} />
+              <span className="donut-label">{seg.label}</span>
+              <strong>{seg.count}</strong>
+              <small>{pct}%</small>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -1289,13 +2136,6 @@ function Modal({
   );
 }
 
-function storageText(storage: StorageKind, persistent: boolean): string {
-  if (!persistent) return "只读种子数据，保存需要绑定 SOFTWARE_KV。";
-  if (storage === "kv") return "更改会写入 Cloudflare KV。";
-  if (storage === "file") return "本地开发：更改写入 .data/catalog.json。";
-  return "当前展示种子数据。下一次保存会写入存储。";
-}
-
 function formatSubmissionTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -1309,12 +2149,25 @@ function formatSubmissionTime(iso: string): string {
 }
 
 function nextSort(values: number[]): number {
-  return values.reduce((max, value) => Math.max(max, value), 0) + 10;
+  return values.length === 0 ? 10 : Math.max(...values) + 10;
 }
 
-function uniqueId(slug: string, ids: string[]): string {
-  if (!ids.includes(slug)) return slug;
+function uniqueId(base: string, existing: string[]): string {
+  if (!existing.includes(base)) return base;
   let index = 2;
-  while (ids.includes(`${slug}-${index}`)) index += 1;
-  return `${slug}-${index}`;
+  while (existing.includes(`${base}-${index}`)) index += 1;
+  return `${base}-${index}`;
+}
+
+function storageShortLabel(storage: StorageKind, persistent: boolean): string {
+  if (storage === "kv") return "Cloudflare KV";
+  if (storage === "file") return "本地文件存储";
+  return persistent ? "等待首次写入" : "只读种子模式";
+}
+
+function storageText(storage: StorageKind, persistent: boolean): string {
+  if (storage === "kv") return "当前读取 Cloudflare KV，修改与上传截图会持久保存";
+  if (storage === "file") return "当前读取本地开发文件 .data/，修改会写入本地目录";
+  if (persistent) return "当前展示仓库初始目录，首次保存或审核上架后将写入存储";
+  return "当前未绑定持久化存储，展示仓库初始目录，修改无法保存";
 }

@@ -20,6 +20,8 @@ export type CatalogStore = {
   put(value: string): Promise<void>;
   getSubmissions(): Promise<string | null>;
   putSubmissions(value: string): Promise<void>;
+  getCover?(name: string): Promise<string | null>;
+  putCover?(name: string, value: string): Promise<void>;
 };
 
 export type ApiDeps = {
@@ -28,7 +30,7 @@ export type ApiDeps = {
 };
 
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
-const BODY_LIMIT = 512 * 1024;
+const BODY_LIMIT = 1024 * 1024;
 const MAX_SUBMISSIONS = 200;
 const encoder = new TextEncoder();
 
@@ -115,6 +117,14 @@ async function route(path: string, request: Request, deps: ApiDeps): Promise<Res
   if (deleteSubmissionMatch && request.method === "DELETE") {
     await assertAdmin(request, deps);
     return deleteSubmission(decodeURIComponent(deleteSubmissionMatch[1]), deps);
+  }
+  if (path === "/api/admin/covers" && request.method === "POST") {
+    await assertAdmin(request, deps);
+    return uploadCover(request, deps);
+  }
+  const coverMatch = /^\/api\/covers\/([A-Za-z0-9._-]+)$/.exec(path);
+  if (coverMatch && request.method === "GET") {
+    return serveCover(coverMatch[1], deps);
   }
   if (path === "/api/admin/catalog" && request.method === "PUT") {
     await assertAdmin(request, deps);
@@ -231,7 +241,7 @@ async function saveSubmissions(
 function defaultFaviconFor(url: string): string {
   try {
     const host = new URL(url).hostname.replace(/^www\./i, "");
-    return host ? `https://www.google.com/s2/favicons?domain=${host}&sz=128` : "/favicon.svg";
+    return host ? `https://a.favicon.im/${host}` : "/favicon.svg";
   } catch {
     return "/favicon.svg";
   }
@@ -507,6 +517,88 @@ async function deleteSubmission(submissionId: string, deps: ApiDeps): Promise<Re
     submissions.filter((item) => item.id !== submissionId),
   );
   return json({ submissions: nextSubmissions }, 200, { "cache-control": "no-store" });
+}
+
+const ALLOWED_COVER_MIMES: Record<string, string> = {
+  "image/webp": "webp",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+};
+const MAX_COVER_BYTES = 450 * 1024;
+
+async function uploadCover(request: Request, deps: ApiDeps): Promise<Response> {
+  assertPersistent(deps.store);
+  if (!deps.store.putCover || !deps.store.getCover) {
+    throw new HttpError(503, "当前存储后端不支持上传封面图片。");
+  }
+  const body = await readJson(request);
+  if (!isRecord(body) || typeof body.dataUrl !== "string") {
+    throw new HttpError(400, "缺少图片数据 dataUrl");
+  }
+  const match = /^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(
+    body.dataUrl.trim(),
+  );
+  if (!match) {
+    throw new HttpError(400, "仅支持上传 WebP、PNG 或 JPEG 格式的截图");
+  }
+  const mime = match[1];
+  const base64 = match[2];
+  const ext = ALLOWED_COVER_MIMES[mime];
+  const estimatedBytes = Math.floor((base64.length * 3) / 4);
+  if (estimatedBytes < 100 || estimatedBytes > MAX_COVER_BYTES) {
+    throw new HttpError(413, "压缩后的截图体积超出 450 KB 上限，请换一张图片重试");
+  }
+
+  const rawSlug = typeof body.slug === "string" ? slugify(body.slug) : "";
+  const prefix = (rawSlug || "cover").slice(0, 40);
+  const rand = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  const fileName = `${prefix}-${rand}.${ext}`;
+
+  await deps.store.putCover(fileName, JSON.stringify({ mime, base64 }));
+  return json(
+    { url: `/api/covers/${fileName}`, size: estimatedBytes, mime },
+    201,
+    { "cache-control": "no-store" },
+  );
+}
+
+async function serveCover(fileName: string, deps: ApiDeps): Promise<Response> {
+  if (!deps.store.available || !deps.store.getCover || fileName.includes("..")) {
+    return json({ error: "未找到封面截图" }, 404);
+  }
+  const raw = await deps.store.getCover(fileName);
+  if (!raw) return json({ error: "未找到封面截图" }, 404);
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (
+      !isRecord(parsed) ||
+      typeof parsed.mime !== "string" ||
+      typeof parsed.base64 !== "string" ||
+      !ALLOWED_COVER_MIMES[parsed.mime]
+    ) {
+      return json({ error: "封面数据无效" }, 404);
+    }
+    const bytes = base64ToBytes(parsed.base64);
+    return new Response(bytes.buffer as ArrayBuffer, {
+      status: 200,
+      headers: {
+        "content-type": parsed.mime,
+        "cache-control": "public, max-age=31536000, immutable",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  } catch {
+    return json({ error: "封面数据无法读取" }, 404);
+  }
+}
+
+function base64ToBytes(value: string): Uint8Array {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes;
 }
 
 async function loadCatalog(store: CatalogStore): Promise<LoadedCatalog> {
