@@ -1,119 +1,172 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
+export type Palette = "meadow" | "terracotta" | "ochre" | "sky";
+export type ThemeChoice = "auto" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
-export type ThemeChoice = "system" | "light" | "dark";
-export type ThemeStyle = "editorial" | "tibosay";
+export type MotionChoice = "on" | "off";
 
-type ThemeContextValue = {
-  theme: ResolvedTheme;
-  choice: ThemeChoice;
-  style: ThemeStyle;
-  cycleTheme: () => void;
-  cycleStyle: () => void;
-  setThemeChoice: (choice: ThemeChoice) => void;
+type StoredAppearance = {
+  palette?: Palette;
+  theme?: ThemeChoice;
+  motion?: MotionChoice;
 };
 
+type ThemeContextValue = {
+  palette: Palette;
+  choice: ThemeChoice;
+  theme: ResolvedTheme;
+  motion: MotionChoice;
+  systemReducedMotion: boolean;
+  setPalette: (palette: Palette) => void;
+  setThemeChoice: (choice: ThemeChoice) => void;
+  toggleMotion: () => void;
+};
+
+const STORAGE_KEY = "soft-v2-appearance";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const STORAGE_KEY = "soft-theme";
-const STYLE_STORAGE_KEY = "soft-style";
 
-function readStyle(): ThemeStyle {
+function systemDark(): boolean {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function systemReduced(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function readStored(): { palette: Palette; choice: ThemeChoice; motion: MotionChoice } {
+  let raw: StoredAppearance = {};
   try {
-    return localStorage.getItem(STYLE_STORAGE_KEY) === "editorial" ? "editorial" : "tibosay";
+    const text = localStorage.getItem(STORAGE_KEY);
+    if (text) raw = JSON.parse(text) as StoredAppearance;
   } catch {
-    return "tibosay";
+    // ignore storage parse error
+  }
+  const palette: Palette =
+    raw.palette === "terracotta" ||
+    raw.palette === "ochre" ||
+    raw.palette === "sky" ||
+    raw.palette === "meadow"
+      ? raw.palette
+      : "meadow";
+  const choice: ThemeChoice =
+    raw.theme === "light" || raw.theme === "dark" || raw.theme === "auto" ? raw.theme : "auto";
+  const motion: MotionChoice =
+    raw.motion === "on" || raw.motion === "off"
+      ? raw.motion
+      : systemReduced()
+        ? "off"
+        : "on";
+  return { palette, choice, motion };
+}
+
+function writeStored(next: { palette: Palette; choice: ThemeChoice; motion: MotionChoice }): void {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ palette: next.palette, theme: next.choice, motion: next.motion }),
+    );
+  } catch {
+    // ignore storage write error
   }
 }
 
-function systemTheme(): ResolvedTheme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function readChoice(): ThemeChoice {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark" || stored === "system") return stored;
-  } catch {
-    // ignore storage errors
-  }
-  return "system";
-}
-
-function resolveTheme(choice: ThemeChoice): ResolvedTheme {
-  return choice === "system" ? systemTheme() : choice;
-}
-
-function applyTheme(resolved: ResolvedTheme, choice: ThemeChoice, style: ThemeStyle): void {
-  document.documentElement.dataset.theme = resolved;
-  document.documentElement.dataset.themeChoice = choice;
-  document.documentElement.dataset.style = style;
-  document.documentElement.style.colorScheme = resolved;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute(
-    "content",
-    resolved === "dark" ? style === "tibosay" ? "#17130f" : "#141413" : style === "tibosay" ? "#fff6e5" : "#F5EEE0",
-  );
+function applyAppearance(palette: Palette, choice: ThemeChoice, resolved: ResolvedTheme, motion: MotionChoice): void {
+  const root = document.documentElement;
+  root.dataset.palette = palette;
+  root.dataset.theme = resolved;
+  root.dataset.themeChoice = choice;
+  root.dataset.motion = motion;
+  root.style.colorScheme = resolved;
+  const color =
+    resolved === "dark"
+      ? palette === "sky"
+        ? "#0e1724"
+        : palette === "ochre"
+          ? "#17130f"
+          : palette === "terracotta"
+            ? "#1b1412"
+            : "#111c19"
+      : palette === "terracotta"
+        ? "#faf6ee"
+        : palette === "ochre"
+          ? "#fff6e5"
+          : palette === "sky"
+            ? "#f1f7fd"
+            : "#f6f5ef";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [choice, setChoice] = useState<ThemeChoice>(() => readChoice());
-  const [style, setStyle] = useState<ThemeStyle>(() => readStyle());
-  const [theme, setTheme] = useState<ResolvedTheme>(() => resolveTheme(choice));
+  const initial = readStored();
+  const [palette, setPaletteState] = useState<Palette>(initial.palette);
+  const [choice, setChoiceState] = useState<ThemeChoice>(initial.choice);
+  const [motion, setMotionState] = useState<MotionChoice>(initial.motion);
+  const [isDark, setIsDark] = useState<boolean>(() =>
+    initial.choice === "auto" ? systemDark() : initial.choice === "dark",
+  );
+  const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(() => systemReduced());
+
+  const theme: ResolvedTheme = choice === "auto" ? (isDark ? "dark" : "light") : choice;
 
   useEffect(() => {
-    const sync = (event: StorageEvent) => {
-      if (!event.key || event.key === STORAGE_KEY) setChoice(readChoice());
-      if (!event.key || event.key === STYLE_STORAGE_KEY) setStyle(readStyle());
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
+    applyAppearance(palette, choice, theme, motion);
+  }, [palette, choice, theme, motion]);
 
   useEffect(() => {
-    const resolved = resolveTheme(choice);
-    setTheme(resolved);
-    applyTheme(resolved, choice, style);
-  }, [choice, style]);
+    const colorMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    const onColorChange = () => setIsDark(colorMedia.matches);
+    colorMedia.addEventListener("change", onColorChange);
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (choice === "system") {
-        const next = systemTheme();
-        setTheme(next);
-        applyTheme(next, "system", style);
+    const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotionChange = () => setSystemReducedMotion(motionMedia.matches);
+    motionMedia.addEventListener("change", onMotionChange);
+
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || event.key === STORAGE_KEY) {
+        const next = readStored();
+        setPaletteState(next.palette);
+        setChoiceState(next.choice);
+        setMotionState(next.motion);
       }
     };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [choice, style]);
+    window.addEventListener("storage", onStorage);
 
-  const setThemeChoice = (next: ThemeChoice) => {
-    setChoice(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // ignore storage errors
-    }
+    return () => {
+      colorMedia.removeEventListener("change", onColorChange);
+      motionMedia.removeEventListener("change", onMotionChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  const setPalette = (nextPalette: Palette) => {
+    setPaletteState(nextPalette);
+    writeStored({ palette: nextPalette, choice, motion });
   };
 
-  const cycleTheme = () => {
-    const order: ThemeChoice[] = ["system", "light", "dark"];
-    const next = order[(order.indexOf(choice) + 1) % order.length] ?? "system";
-    setThemeChoice(next);
+  const setThemeChoice = (nextChoice: ThemeChoice) => {
+    setChoiceState(nextChoice);
+    writeStored({ palette, choice: nextChoice, motion });
   };
 
-  const cycleStyle = () => {
-    const next: ThemeStyle = style === "editorial" ? "tibosay" : "editorial";
-    setStyle(next);
-    try {
-      localStorage.setItem(STYLE_STORAGE_KEY, next);
-    } catch {
-      // 页面当前会话仍可切换，只是不写入偏好。
-    }
+  const toggleMotion = () => {
+    const nextMotion: MotionChoice = motion === "on" ? "off" : "on";
+    setMotionState(nextMotion);
+    writeStored({ palette, choice, motion: nextMotion });
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, choice, style, cycleTheme, cycleStyle, setThemeChoice }}>
+    <ThemeContext.Provider
+      value={{
+        palette,
+        choice,
+        theme,
+        motion,
+        systemReducedMotion,
+        setPalette,
+        setThemeChoice,
+        toggleMotion,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

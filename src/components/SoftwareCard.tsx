@@ -1,118 +1,148 @@
-import { memo } from "react";
-import type { PublicSoftware } from "../../shared/catalog";
-import { classifySource, extractDomain } from "../lib/picks";
+import { useEffect, useState } from "react";
+import { isDirectDownload, type PublicSoftware } from "../../shared/catalog";
+import { baseLightsFor, CATEGORY_COVER_TONES, classifySource, extractDomain } from "../lib/picks";
 import { Icon } from "./Icon";
 
-export const SoftwareCard = memo(function SoftwareCard({
+export function SoftwareCard({
   item,
-  index,
   categoryName,
+  variant = "grid",
+  lead = false,
   picked = false,
+  lit = false,
   onTogglePick,
+  onToggleLight,
   onInspect,
 }: {
   item: PublicSoftware;
-  index: number;
   categoryName?: string;
+  variant?: "feature" | "grid";
+  lead?: boolean;
   picked?: boolean;
-  onTogglePick?: (id: string) => void;
-  onInspect?: (item: PublicSoftware) => void;
+  lit?: boolean;
+  onTogglePick: (id: string) => void;
+  onToggleLight: (id: string) => void;
+  onInspect: (item: PublicSoftware) => void;
 }) {
-  const same = !item.homepage || item.homepage === item.downloadUrl;
   const source = classifySource(item);
-  const primaryLabel = source.kind === "direct" ? "下载安装包" : source.kind === "repo" ? "发布页" : same ? "访问官网" : "下载页";
-  const domain = extractDomain(item.downloadUrl);
-  const serial = String(index + 1).padStart(2, "0");
+  const domain = extractDomain(item.homepage || item.downloadUrl);
+  const same = !item.homepage || item.homepage === item.downloadUrl;
+  const primaryLabel = same && !isDirectDownload(item.downloadUrl) ? "前往获取" : "官方下载";
+  const lightCount = baseLightsFor(item) + (lit ? 1 : 0);
+  const tone = CATEGORY_COVER_TONES[item.categoryId] ?? "tone-sage";
+  const [coverFailed, setCoverFailed] = useState(false);
 
-  return (
-    <article className={picked ? "soft-card is-picked" : "soft-card"}>
-      <div className="soft-card-head">
-        <div className="soft-card-identity">
-          <div className="icon-plate">
-            <Icon src={item.icon} name={item.name} />
-          </div>
-          <div className="soft-card-title-wrap">
-            <h3>
-              {onInspect ? (
-                <button
-                  type="button"
-                  className="card-title-btn"
-                  onClick={() => onInspect(item)}
-                  title={`查看 ${item.name} 详情`}
-                >
-                  {item.name}
-                </button>
-              ) : (
-                item.name
-              )}
-            </h3>
-            <div className="soft-card-source">
-              <span className={`source-badge source-${source.kind}`}>{source.label}</span>
-              <span className="soft-card-domain" title={domain}>{domain || item.slug}</span>
-            </div>
-          </div>
-        </div>
+  useEffect(() => {
+    setCoverFailed(false);
+  }, [item.cover]);
 
-        <div className="soft-card-badges">
-          {onTogglePick ? (
-            <button
-              type="button"
-              className={picked ? "pick-btn is-active" : "pick-btn"}
-              aria-pressed={picked}
-              aria-label={picked ? `从装机单移除 ${item.name}` : `将 ${item.name} 加入装机单`}
-              title={picked ? "已加入装机单（点击移除）" : "加入装机单"}
-              onClick={() => onTogglePick(item.id)}
-            >
-              {picked ? "✓" : "+"}
-            </button>
-          ) : null}
-        </div>
-      </div>
+  const hasCover = Boolean(item.cover && !coverFailed);
 
-      <p className="soft-card-desc">{item.description}</p>
-      {item.tags?.length ? <p className="software-tags">{item.tags.join(" · ")}</p> : null}
+  const tags = (item.tags ?? []).slice(0, 3);
+  const isFeature = variant === "feature";
+  const cardClass = isFeature
+    ? lead
+      ? "feature-card feature-lead"
+      : "feature-card"
+    : "work-card";
 
-      <div className="soft-card-foot">
-        <div className="soft-card-meta">
-          {categoryName ? <span className="meta-tag">{categoryName}</span> : null}
-          <span className="card-serial" aria-hidden="true">
-            Nº {serial}
+  const content = (
+    <>
+      <button
+        type="button"
+        className={`cover soft-cover ${tone}${hasCover ? " has-photo" : ""}`}
+        onClick={() => onInspect(item)}
+        aria-label={`查看 ${item.name} 详情`}
+      >
+        {hasCover ? (
+          <img
+            className="soft-cover-img"
+            src={item.cover}
+            alt={`${item.name} 界面或官网截图`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setCoverFailed(true)}
+          />
+        ) : (
+          <>
+            <span className="soft-cover-orb" aria-hidden="true" />
+            <span className="cover-icon-plate">
+              <Icon src={item.icon} name={item.name} />
+            </span>
+          </>
+        )}
+        {item.recommendation ? (
+          <span className="cover-badge">{item.recommendation}</span>
+        ) : null}
+        <span className="cover-domain">{domain || item.slug}</span>
+      </button>
+
+      <div className={isFeature ? "feature-copy" : "card-body"}>
+        <p className="card-topline">
+          <span className="card-kind">{categoryName ?? "装机软件"}</span>
+          <span className="card-creator" title={domain || item.slug}>
+            {domain || item.slug}
           </span>
+        </p>
+
+        <h3>
+          <button
+            type="button"
+            className="card-title-link"
+            onClick={() => onInspect(item)}
+          >
+            {item.name}
+          </button>
+        </h3>
+
+        <p className="card-intro">{item.description}</p>
+
+        <div className="access-notes">
+          <span data-state="yes">{source.label}</span>
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              data-state={tag === "付费" ? "no" : "yes"}
+            >
+              {tag}
+            </span>
+          ))}
         </div>
 
-        <div className="soft-card-actions">
-          {onInspect ? (
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost"
-              onClick={() => onInspect(item)}
-            >
-              详情
-            </button>
-          ) : null}
-          {!same && item.homepage ? (
-            <a
-              className="btn btn-sm btn-outline"
-              href={item.homepage}
-              target="_blank"
-              rel="noreferrer"
-            >
-              官网
-            </a>
-          ) : null}
+        <div className="card-actions">
           <a
-            className="btn btn-sm btn-primary"
+            className="outbound"
             href={item.downloadUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
-            <span>{primaryLabel}</span>
-            <span className="btn-arrow" aria-hidden="true">
-              ↗
-            </span>
+            {primaryLabel} ↗
           </a>
+          <button
+            type="button"
+            className="mini-btn"
+            aria-pressed={lit}
+            title={lit ? "取消点亮" : "点亮推荐"}
+            onClick={() => onToggleLight(item.id)}
+          >
+            ✦ <span>{lightCount}</span>
+          </button>
+          <button
+            type="button"
+            className="mini-btn"
+            aria-pressed={picked}
+            title={picked ? "移出装机单" : "加入装机单"}
+            onClick={() => onTogglePick(item.id)}
+          >
+            <span>{picked ? "已加入" : "装机单"}</span>
+          </button>
         </div>
       </div>
-    </article>
+    </>
   );
-});
+
+  if (isFeature) {
+    return <article className={cardClass}>{content}</article>;
+  }
+  return <li className={cardClass}>{content}</li>;
+}

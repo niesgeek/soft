@@ -124,7 +124,8 @@
       "downloadUrl": "https://www.microsoft.com/zh-cn/software-download/windows11",
       "homepage": "https://www.microsoft.com/zh-cn/windows",
       "sort": 10,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/windows-11.webp"
     },
     {
       "id": "windows-10",
@@ -136,7 +137,8 @@
       "downloadUrl": "https://www.microsoft.com/zh-cn/software-download/windows10",
       "homepage": "https://www.microsoft.com/zh-cn/windows",
       "sort": 20,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/windows-10.webp"
     },
     {
       "id": "vc-redist",
@@ -152,7 +154,8 @@
       "tags": [
         "免费",
         "装机必备"
-      ]
+      ],
+      "cover": "/covers/vc-redist.webp"
     },
     {
       "id": "dotnet",
@@ -167,7 +170,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/dotnet.webp"
     },
     {
       "id": "directx",
@@ -182,7 +186,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/directx.webp"
     },
     {
       "id": "winget",
@@ -198,7 +203,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/winget.webp"
     },
     {
       "id": "huorong",
@@ -210,7 +216,8 @@
       "downloadUrl": "https://www.huorong.cn/",
       "homepage": "https://www.huorong.cn/",
       "sort": 10,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/huorong.webp"
     },
     {
       "id": "geek-uninstaller",
@@ -222,7 +229,8 @@
       "downloadUrl": "https://geekuninstaller.com/download",
       "homepage": "https://geekuninstaller.com/",
       "sort": 20,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/geek-uninstaller.webp"
     },
     {
       "id": "dism-plus-plus",
@@ -234,7 +242,8 @@
       "downloadUrl": "https://github.com/Chuyu-Team/Dism-Multi-language/releases/latest",
       "homepage": "https://github.com/Chuyu-Team/Dism-Multi-language",
       "sort": 30,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/dism-plus-plus.webp"
     },
     {
       "id": "ccleaner",
@@ -246,7 +255,8 @@
       "downloadUrl": "https://www.ccleaner.com/ccleaner/download",
       "homepage": "https://www.ccleaner.com/",
       "sort": 40,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/ccleaner.webp"
     },
     {
       "id": "bleachbit",
@@ -262,7 +272,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/bleachbit.webp"
     },
     {
       "id": "adwcleaner",
@@ -274,7 +285,8 @@
       "downloadUrl": "https://www.malwarebytes.com/adwcleaner",
       "homepage": "https://www.malwarebytes.com/adwcleaner",
       "sort": 60,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/adwcleaner.webp"
     },
     {
       "id": "chrome",
@@ -291,7 +303,8 @@
         "免费",
         "装机必备"
       ],
-      "recommendation": "热门推荐"
+      "recommendation": "热门推荐",
+      "cover": "/covers/chrome.webp"
     },
     {
       "id": "edge",
@@ -307,7 +320,8 @@
       "tags": [
         "免费",
         "装机必备"
-      ]
+      ],
+      "cover": "/covers/edge.webp"
     },
     {
       "id": "firefox",
@@ -324,7 +338,8 @@
         "免费",
         "开源",
         "装机必备"
-      ]
+      ],
+      "cover": "/covers/firefox.webp"
     },
     {
       "id": "ublock-origin",
@@ -340,7 +355,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/ublock-origin.webp"
     },
     {
       "id": "tampermonkey",
@@ -352,7 +368,8 @@
       "downloadUrl": "https://www.tampermonkey.net/",
       "homepage": "https://www.tampermonkey.net/",
       "sort": 50,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/tampermonkey.webp"
     },
     {
       "id": "vlc",
@@ -371,7 +388,8 @@
         "便携版",
         "装机必备"
       ],
-      "recommendation": "热门推荐"
+      "recommendation": "热门推荐",
+      "cover": "/covers/vlc.webp"
     },
     {
       "id": "potplayer",
@@ -386,7 +404,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/potplayer.webp"
     },
     {
       "id": "bilibili",
@@ -398,7 +417,8 @@
       "downloadUrl": "https://app.bilibili.com/",
       "homepage": "https://www.bilibili.com/",
       "sort": 30,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/bilibili.webp"
     },
     {
       "id": "netease-music",
@@ -410,7 +430,8 @@
       "downloadUrl": "https://music.163.com/#/download",
       "homepage": "https://music.163.com/",
       "sort": 40,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/netease-music.webp"
     },
     {
       "id": "qqmusic",
@@ -422,7 +443,8 @@
       "downloadUrl": "https://y.qq.com/",
       "homepage": "https://y.qq.com/",
       "sort": 50,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/qqmusic.webp"
     },
     {
       "id": "iqiyi",
@@ -434,7 +456,8 @@
       "downloadUrl": "https://www.iqiyi.com/appstore.html",
       "homepage": "https://www.iqiyi.com/",
       "sort": 60,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/iqiyi.webp"
     },
     {
       "id": "tencent-video",
@@ -446,7 +469,8 @@
       "downloadUrl": "https://v.qq.com/download.html",
       "homepage": "https://v.qq.com/",
       "sort": 70,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/tencent-video.webp"
     },
     {
       "id": "youku",
@@ -458,7 +482,8 @@
       "downloadUrl": "https://www.youku.com/",
       "homepage": "https://www.youku.com/",
       "sort": 80,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/youku.webp"
     },
     {
       "id": "spotify",
@@ -470,7 +495,8 @@
       "downloadUrl": "https://www.spotify.com/cn/download/windows/",
       "homepage": "https://www.spotify.com/cn/",
       "sort": 90,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/spotify.webp"
     },
     {
       "id": "wechat",
@@ -487,7 +513,8 @@
         "免费",
         "装机必备"
       ],
-      "recommendation": "热门推荐"
+      "recommendation": "热门推荐",
+      "cover": "/covers/wechat.webp"
     },
     {
       "id": "qq",
@@ -502,7 +529,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/qq.webp"
     },
     {
       "id": "wecom",
@@ -514,7 +542,8 @@
       "downloadUrl": "https://work.weixin.qq.com/",
       "homepage": "https://work.weixin.qq.com/",
       "sort": 30,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/wecom.webp"
     },
     {
       "id": "dingtalk",
@@ -526,7 +555,8 @@
       "downloadUrl": "https://www.dingtalk.com/download",
       "homepage": "https://www.dingtalk.com/",
       "sort": 40,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/dingtalk.webp"
     },
     {
       "id": "telegram",
@@ -542,7 +572,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/telegram.webp"
     },
     {
       "id": "tencent-meeting",
@@ -554,7 +585,8 @@
       "downloadUrl": "https://meeting.tencent.com/download/",
       "homepage": "https://meeting.tencent.com/",
       "sort": 60,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/tencent-meeting.webp"
     },
     {
       "id": "feishu",
@@ -566,7 +598,8 @@
       "downloadUrl": "https://www.feishu.cn/download",
       "homepage": "https://www.feishu.cn/",
       "sort": 70,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/feishu.webp"
     },
     {
       "id": "wechat-ime",
@@ -581,7 +614,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/wechat-ime.webp"
     },
     {
       "id": "sogou-ime",
@@ -593,7 +627,8 @@
       "downloadUrl": "https://shurufa.sogou.com/",
       "homepage": "https://shurufa.sogou.com/",
       "sort": 90,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/sogou-ime.webp"
     },
     {
       "id": "baidu-ime",
@@ -605,7 +640,8 @@
       "downloadUrl": "https://shurufa.baidu.com/",
       "homepage": "https://shurufa.baidu.com/",
       "sort": 100,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/baidu-ime.webp"
     },
     {
       "id": "rime",
@@ -621,7 +657,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/rime.webp"
     },
     {
       "id": "wps",
@@ -636,7 +673,8 @@
       "enabled": true,
       "tags": [
         "装机必备"
-      ]
+      ],
+      "cover": "/covers/wps.webp"
     },
     {
       "id": "microsoft-365",
@@ -651,7 +689,8 @@
       "enabled": true,
       "tags": [
         "付费"
-      ]
+      ],
+      "cover": "/covers/microsoft-365.webp"
     },
     {
       "id": "obsidian",
@@ -663,7 +702,8 @@
       "downloadUrl": "https://obsidian.md/download",
       "homepage": "https://obsidian.md/",
       "sort": 30,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/obsidian.webp"
     },
     {
       "id": "typora",
@@ -678,7 +718,8 @@
       "enabled": true,
       "tags": [
         "付费"
-      ]
+      ],
+      "cover": "/covers/typora.webp"
     },
     {
       "id": "acrobat",
@@ -690,7 +731,8 @@
       "downloadUrl": "https://get.adobe.com/cn/reader/",
       "homepage": "https://www.adobe.com/acrobat/pdf-reader.html",
       "sort": 50,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/acrobat.webp"
     },
     {
       "id": "notion",
@@ -702,7 +744,8 @@
       "downloadUrl": "https://www.notion.com/desktop",
       "homepage": "https://www.notion.com/",
       "sort": 60,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/notion.webp"
     },
     {
       "id": "vscode",
@@ -717,7 +760,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/vscode.webp"
     },
     {
       "id": "git",
@@ -733,7 +777,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/git.webp"
     },
     {
       "id": "github-desktop",
@@ -749,7 +794,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/github-desktop.webp"
     },
     {
       "id": "windows-terminal",
@@ -765,7 +811,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/windows-terminal.webp"
     },
     {
       "id": "nodejs",
@@ -781,7 +828,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/nodejs.webp"
     },
     {
       "id": "python",
@@ -797,7 +845,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/python.webp"
     },
     {
       "id": "docker-desktop",
@@ -809,7 +858,8 @@
       "downloadUrl": "https://www.docker.com/products/docker-desktop/",
       "homepage": "https://www.docker.com/products/docker-desktop/",
       "sort": 70,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/docker-desktop.webp"
     },
     {
       "id": "powershell",
@@ -825,7 +875,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/powershell.webp"
     },
     {
       "id": "7zip",
@@ -843,7 +894,8 @@
         "开源",
         "装机必备"
       ],
-      "recommendation": "热门推荐"
+      "recommendation": "热门推荐",
+      "cover": "/covers/7zip.webp"
     },
     {
       "id": "nanazip",
@@ -859,7 +911,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/nanazip.webp"
     },
     {
       "id": "motrix",
@@ -875,7 +928,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/motrix.webp"
     },
     {
       "id": "qbittorrent",
@@ -891,7 +945,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/qbittorrent.webp"
     },
     {
       "id": "xunlei",
@@ -903,7 +958,8 @@
       "downloadUrl": "https://www.xunlei.com/",
       "homepage": "https://www.xunlei.com/",
       "sort": 50,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/xunlei.webp"
     },
     {
       "id": "everything",
@@ -921,7 +977,8 @@
         "便携版",
         "装机必备"
       ],
-      "recommendation": "编辑精选"
+      "recommendation": "编辑精选",
+      "cover": "/covers/everything.webp"
     },
     {
       "id": "powertoys",
@@ -938,7 +995,8 @@
         "免费",
         "开源"
       ],
-      "recommendation": "编辑精选"
+      "recommendation": "编辑精选",
+      "cover": "/covers/powertoys.webp"
     },
     {
       "id": "snipaste",
@@ -950,7 +1008,8 @@
       "downloadUrl": "https://www.snipaste.com/download.html",
       "homepage": "https://www.snipaste.com/",
       "sort": 30,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/snipaste.webp"
     },
     {
       "id": "localsend",
@@ -967,7 +1026,8 @@
         "免费",
         "开源"
       ],
-      "recommendation": "编辑精选"
+      "recommendation": "编辑精选",
+      "cover": "/covers/localsend.webp"
     },
     {
       "id": "sharex",
@@ -983,7 +1043,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/sharex.webp"
     },
     {
       "id": "notepad-plus-plus",
@@ -1000,7 +1061,8 @@
         "免费",
         "开源",
         "便携版"
-      ]
+      ],
+      "cover": "/covers/notepad-plus-plus.webp"
     },
     {
       "id": "traffic-monitor",
@@ -1016,7 +1078,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/traffic-monitor.webp"
     },
     {
       "id": "quicklook",
@@ -1032,7 +1095,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/quicklook.webp"
     },
     {
       "id": "rufus",
@@ -1049,7 +1113,8 @@
         "免费",
         "开源",
         "便携版"
-      ]
+      ],
+      "cover": "/covers/rufus.webp"
     },
     {
       "id": "ventoy",
@@ -1065,7 +1130,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/ventoy.webp"
     },
     {
       "id": "crystaldiskinfo",
@@ -1082,7 +1148,8 @@
         "免费",
         "开源",
         "便携版"
-      ]
+      ],
+      "cover": "/covers/crystaldiskinfo.webp"
     },
     {
       "id": "rustdesk",
@@ -1098,7 +1165,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/rustdesk.webp"
     },
     {
       "id": "todesk",
@@ -1110,19 +1178,53 @@
       "downloadUrl": "https://www.todesk.com/",
       "homepage": "https://www.todesk.com/",
       "sort": 130,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/todesk.webp"
     },
     {
       "id": "nie-su",
       "name": "涅槃博客",
       "slug": "nie-su",
-      "description": "涅槃博客官方站点，提供软件目录维护者发布的文章与相关信息。本条是站点导航入口，不是 Windows 安装软件。",
+      "description": "涅槃博客官方站点（niepan.org），记录生活、分享世界，提供软件应用、建站教程、开源分享与维护者动态。本条是站点导航入口，不是 Windows 安装软件。",
       "categoryId": "nav",
       "icon": "/favicon.svg",
-      "downloadUrl": "https://nie.su",
-      "homepage": "https://nie.su",
+      "downloadUrl": "https://niepan.org/",
+      "homepage": "https://niepan.org/",
       "sort": 10,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/nie-su.webp"
+    },
+    {
+      "id": "niege-meta",
+      "name": "NieGe Meta",
+      "slug": "niege-meta",
+      "description": "涅槃博客旗下的技术与生活交流社区，涵盖资讯茶馆、开源与工具分享、社区邀请码及自建短链、临时邮箱、子域名等实用服务讨论。",
+      "categoryId": "nav",
+      "icon": "https://cdn.niege.app/optimized/1X/b1137359877e2fa4f189e3c6509959d6ffc6d1fb_2_32x32.png",
+      "downloadUrl": "https://niege.app/",
+      "homepage": "https://niege.app/",
+      "sort": 12,
+      "enabled": true,
+      "tags": [
+        "免费"
+      ],
+      "cover": "/covers/niege-meta.webp"
+    },
+    {
+      "id": "aff-niege-app",
+      "name": "NieGe AFF 导航",
+      "slug": "aff-niege-app",
+      "description": "NieGe Meta 维护的实用资源导航索引，收录 AI 中转站、技术交流论坛、VPS 主机、免费域名与社区捐赠邀请码，支持按公益免费与免 KYC 筛选。",
+      "categoryId": "nav",
+      "icon": "https://cdn.niege.app/optimized/1X/b1137359877e2fa4f189e3c6509959d6ffc6d1fb_2_32x32.png",
+      "downloadUrl": "https://aff.niege.app/",
+      "homepage": "https://aff.niege.app/",
+      "sort": 15,
+      "enabled": true,
+      "tags": [
+        "免费"
+      ],
+      "cover": "/covers/aff-niege-app.webp"
     },
     {
       "id": "ninite",
@@ -1134,7 +1236,8 @@
       "downloadUrl": "https://ninite.com/",
       "homepage": "https://ninite.com/",
       "sort": 20,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/ninite.webp"
     },
     {
       "id": "unigetui",
@@ -1150,7 +1253,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/unigetui.webp"
     },
     {
       "id": "microsoft-store",
@@ -1162,7 +1266,8 @@
       "downloadUrl": "https://apps.microsoft.com/",
       "homepage": "https://apps.microsoft.com/",
       "sort": 40,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/microsoft-store.webp"
     },
     {
       "id": "sumatrapdf",
@@ -1180,7 +1285,8 @@
         "开源",
         "便携版"
       ],
-      "recommendation": "编辑精选"
+      "recommendation": "编辑精选",
+      "cover": "/covers/sumatrapdf.webp"
     },
     {
       "id": "obs-studio",
@@ -1196,7 +1302,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/obs-studio.webp"
     },
     {
       "id": "hwinfo",
@@ -1208,7 +1315,8 @@
       "downloadUrl": "https://www.hwinfo.com/download/",
       "homepage": "https://www.hwinfo.com/",
       "sort": 140,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/hwinfo.webp"
     },
     {
       "id": "handbrake",
@@ -1224,7 +1332,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/handbrake.webp"
     },
     {
       "id": "gimp",
@@ -1240,7 +1349,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/gimp.webp"
     },
     {
       "id": "inkscape",
@@ -1256,7 +1366,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/inkscape.webp"
     },
     {
       "id": "audacity",
@@ -1272,7 +1383,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/audacity.webp"
     },
     {
       "id": "libreoffice",
@@ -1288,7 +1400,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/libreoffice.webp"
     },
     {
       "id": "thunderbird",
@@ -1304,7 +1417,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/thunderbird.webp"
     },
     {
       "id": "windirstat",
@@ -1320,7 +1434,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/windirstat.webp"
     },
     {
       "id": "baidu-netdisk",
@@ -1332,7 +1447,8 @@
       "downloadUrl": "https://pan.baidu.com/download",
       "homepage": "https://pan.baidu.com/download",
       "sort": 10,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/baidu-netdisk.webp"
     },
     {
       "id": "alipan",
@@ -1344,7 +1460,8 @@
       "downloadUrl": "https://www.alipan.com/download",
       "homepage": "https://www.alipan.com/download",
       "sort": 20,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/alipan.webp"
     },
     {
       "id": "onedrive",
@@ -1356,7 +1473,8 @@
       "downloadUrl": "https://www.microsoft.com/zh-cn/microsoft-365/onedrive/download",
       "homepage": "https://www.microsoft.com/zh-cn/microsoft-365/onedrive/download",
       "sort": 30,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/onedrive.webp"
     },
     {
       "id": "syncthing",
@@ -1372,7 +1490,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/syncthing.webp"
     },
     {
       "id": "fdm",
@@ -1387,7 +1506,8 @@
       "enabled": true,
       "tags": [
         "免费"
-      ]
+      ],
+      "cover": "/covers/fdm.webp"
     },
     {
       "id": "krita",
@@ -1403,7 +1523,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/krita.webp"
     },
     {
       "id": "wegame",
@@ -1415,7 +1536,8 @@
       "downloadUrl": "https://www.wegame.com.cn/home/",
       "homepage": "https://www.wegame.com.cn/home/",
       "sort": 10,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/wegame.webp"
     },
     {
       "id": "listary",
@@ -1427,7 +1549,8 @@
       "downloadUrl": "https://www.listary.com/download",
       "homepage": "https://www.listary.com/download",
       "sort": 160,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/listary.webp"
     },
     {
       "id": "flow-launcher",
@@ -1443,7 +1566,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/flow-launcher.webp"
     },
     {
       "id": "cherry-studio",
@@ -1458,7 +1582,8 @@
       "enabled": true,
       "tags": [
         "开源"
-      ]
+      ],
+      "cover": "/covers/cherry-studio.webp"
     },
     {
       "id": "lm-studio",
@@ -1470,7 +1595,8 @@
       "downloadUrl": "https://lmstudio.ai/download",
       "homepage": "https://lmstudio.ai/download",
       "sort": 20,
-      "enabled": true
+      "enabled": true,
+      "cover": "/covers/lm-studio.webp"
     },
     {
       "id": "ollama",
@@ -1486,7 +1612,8 @@
       "tags": [
         "免费",
         "开源"
-      ]
+      ],
+      "cover": "/covers/ollama.webp"
     }
   ],
   "updatedAt": "2026-12-23T07:01:10.560Z"

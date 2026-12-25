@@ -1,302 +1,205 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TextLink, useRouter } from "../lib/router";
-import { useTheme, type ThemeChoice } from "../lib/theme";
+import { useTheme, type Palette, type ThemeChoice } from "../lib/theme";
 import { BrandLogo } from "./BrandLogo";
 
-const THEME_LABELS: Record<ThemeChoice, string> = {
-  system: "跟随系统",
-  light: "浅色纸本",
-  dark: "深色夜读",
-};
+const PALETTE_ITEMS: Array<{ value: Palette; label: string; swatch: string }> = [
+  { value: "meadow", label: "田野绿", swatch: "sw-meadow" },
+  { value: "terracotta", label: "陶土红", swatch: "sw-paper" },
+  { value: "ochre", label: "暖纸黄", swatch: "sw-ochre" },
+  { value: "sky", label: "天际蓝", swatch: "sw-sky" },
+];
 
-export type HeaderNavItem = {
-  id: string;
-  label: string;
-  href: string;
-  badge?: number;
-  active?: boolean;
-  onClick?: () => void;
-};
+const THEME_ITEMS: Array<{ value: ThemeChoice; label: string }> = [
+  { value: "auto", label: "跟随系统" },
+  { value: "light", label: "浅色" },
+  { value: "dark", label: "深色" },
+];
 
-export function Header({
-  navItems,
-  onQuickSearch,
-  onOpenDirectory,
-  extra,
-}: {
-  navItems?: HeaderNavItem[];
-  onQuickSearch?: () => void;
-  onOpenDirectory?: () => void;
-  extra?: ReactNode;
-}) {
+export function Header({ savedCount = 0 }: { savedCount?: number }) {
   const { path } = useRouter();
-  const { choice, style, cycleTheme, cycleStyle } = useTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { palette, choice, motion, systemReducedMotion, setPalette, setThemeChoice, toggleMotion } =
+    useTheme();
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMenuOpen(false);
+    setPanelOpen(false);
   }, [path]);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+    if (!panelOpen) return;
+    const onDocClick = (event: MouseEvent) => {
+      if (!panelRef.current?.contains(event.target as Node)) {
+        setPanelOpen(false);
+      }
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPanelOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
-  const defaultItems: HeaderNavItem[] =
-    navItems ?? [
-      { id: "home", label: "首页名录", href: "/", active: path === "/" },
-      { id: "admin", label: "管理后台", href: "/admin", active: path === "/admin" },
-    ];
-
-  const themeTitle = `当前主题：${THEME_LABELS[choice]}（点击切换）`;
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [panelOpen]);
 
   return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <div className="header-brand-group">
-          {onOpenDirectory ? (
-            <button
-              type="button"
-              className="rail-drawer-trigger"
-              onClick={() => {
-                setMenuOpen(false);
-                onOpenDirectory();
-              }}
-              aria-label="打开分类目录"
-              title="分类目录"
-            >
-              <DirectoryDrawerIcon />
-              <span>目录</span>
-            </button>
-          ) : null}
-          <TextLink href="/" className="brand" aria-label="装机必备 · 首页">
-            <span className="brand-mark" aria-hidden="true">
+    <>
+      <header className="masthead">
+        <div className="masthead-inner">
+          <TextLink href="/" className="wordmark" aria-label="软匣 · Softbox 首页">
+            <span className="wordmark-logo" aria-hidden="true">
               <BrandLogo />
             </span>
-            <span className="brand-text">
-              <span className="brand-name">装机必备</span>
-              <span className="brand-en">WIN × SOFT</span>
-            </span>
+            <strong>软匣</strong>
+            <span lang="en">Softbox</span>
           </TextLink>
-        </div>
 
-        <nav className="header-nav" aria-label="主导航">
-          {defaultItems.map((item) => {
-            if (item.href.startsWith("#")) {
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className={item.active ? "nav-link is-active" : "nav-link"}
-                  onClick={(event) => {
-                    if (item.onClick) {
-                      event.preventDefault();
-                      item.onClick();
-                    }
-                  }}
-                >
-                  <span>{item.label}</span>
-                  {typeof item.badge === "number" && item.badge > 0 ? (
-                    <span className="nav-badge">{item.badge}</span>
-                  ) : null}
-                </a>
-              );
-            }
-            return (
-              <TextLink
-                key={item.id}
-                href={item.href}
-                className={item.active ? "nav-link is-active" : "nav-link"}
-                onClick={() => item.onClick?.()}
+          <nav className="main-nav" aria-label="主导航">
+            <TextLink href="/" aria-current={path === "/" ? "page" : undefined}>
+              发现
+            </TextLink>
+            <TextLink href="/catalog" aria-current={path === "/catalog" ? "page" : undefined}>
+              软件库
+            </TextLink>
+            <TextLink href="/roam" aria-current={path === "/roam" ? "page" : undefined}>
+              盲选
+            </TextLink>
+            <TextLink href="/submit" aria-current={path === "/submit" ? "page" : undefined}>
+              提交软件
+            </TextLink>
+          </nav>
+
+          <div className="masthead-right">
+            <TextLink href="/catalog?tag=%E5%BC%80%E6%BA%90" className="tutorial">
+              开源精选
+            </TextLink>
+
+            <TextLink href="/saved" className="icon-btn saved-link" aria-label="查看装机单">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                <span>{item.label}</span>
-                {typeof item.badge === "number" && item.badge > 0 ? (
-                  <span className="nav-badge">{item.badge}</span>
-                ) : null}
-              </TextLink>
-            );
-          })}
-        </nav>
+                <path d="M6 4h12v17l-6-4-6 4z" />
+              </svg>
+              <span>装机单</span>
+              {savedCount > 0 ? <em className="saved-pill">{savedCount}</em> : null}
+            </TextLink>
 
-        <div className="header-tools">
-          {onQuickSearch ? (
-            <button
-              type="button"
-              className="search-trigger"
-              onClick={onQuickSearch}
-              aria-label="定位到搜索框（快捷键 /）"
-            >
-              <SearchIcon />
-              <span className="search-trigger-text">检索名录</span>
-              <kbd className="keycap">/</kbd>
-            </button>
-          ) : null}
-          {extra ? <div className="header-extra">{extra}</div> : null}
-          <button
-            type="button"
-            className="theme-btn"
-            onClick={cycleTheme}
-            aria-label={`明暗模式：${THEME_LABELS[choice]}（点击切换）`}
-            title={themeTitle}
-          >
-            <ThemeGlyph choice={choice} />
-          </button>
-          <button
-            type="button"
-            className={`theme-style-btn${style === "tibosay" ? " is-tibosay" : ""}`}
-            onClick={cycleStyle}
-            aria-label={`界面风格：${style === "tibosay" ? "暖纸手账 TiboSay" : "宣纸编辑部"}（点击切换）`}
-            aria-pressed={style === "tibosay"}
-            title={`界面风格：${style === "tibosay" ? "暖纸手账 TiboSay" : "宣纸编辑部"}；点击切换`}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5M11 12h5" /></svg>
-            <span className="theme-style-label">主题</span>
-          </button>
-          <button
-            type="button"
-            className={menuOpen ? "menu-btn is-open" : "menu-btn"}
-            aria-label={menuOpen ? "收起菜单" : "展开菜单"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span />
-            <span />
-          </button>
-        </div>
-      </div>
-
-      <div id="mobile-nav" className={menuOpen ? "mobile-nav is-open" : "mobile-nav"}>
-        <div className="container mobile-nav-inner">
-          {defaultItems.map((item) => {
-            if (item.href.startsWith("#")) {
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className={item.active ? "mobile-nav-link is-active" : "mobile-nav-link"}
-                  onClick={(event) => {
-                    if (item.onClick) {
-                      event.preventDefault();
-                      item.onClick();
-                    }
-                    setMenuOpen(false);
-                  }}
-                >
-                  <span>{item.label}</span>
-                  {typeof item.badge === "number" && item.badge > 0 ? (
-                    <span className="nav-badge">{item.badge}</span>
-                  ) : null}
-                </a>
-              );
-            }
-            return (
-              <TextLink
-                key={item.id}
-                href={item.href}
-                className={item.active ? "mobile-nav-link is-active" : "mobile-nav-link"}
-                onClick={() => {
-                  item.onClick?.();
-                  setMenuOpen(false);
-                }}
+            <div ref={panelRef} className={panelOpen ? "appearance open" : "appearance"}>
+              <button
+                type="button"
+                className="icon-btn appearance-toggle"
+                aria-haspopup="true"
+                aria-expanded={panelOpen}
+                aria-label="外观设置"
+                title="外观设置"
+                onClick={() => setPanelOpen((open) => !open)}
               >
-                <span>{item.label}</span>
-                {typeof item.badge === "number" && item.badge > 0 ? (
-                  <span className="nav-badge">{item.badge}</span>
-                ) : null}
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                </svg>
+              </button>
+
+              <div className="appearance-panel" role="dialog" aria-label="外观与主题设置">
+                <h3>配色</h3>
+                <div className="palette-options">
+                  {PALETTE_ITEMS.map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className="palette-option"
+                      aria-pressed={palette === item.value}
+                      onClick={() => setPalette(item.value)}
+                    >
+                      <span className={`palette-swatch ${item.swatch}`} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <h3>明暗</h3>
+                <div className="theme-options">
+                  {THEME_ITEMS.map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      aria-pressed={choice === item.value}
+                      onClick={() => setThemeChoice(item.value)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="field-motion">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={motion === "on"}
+                    aria-label="页面动效"
+                    onClick={toggleMotion}
+                  >
+                    <span>页面动效</span>
+                    <i aria-hidden="true" />
+                  </button>
+                  {systemReducedMotion && motion === "off" ? (
+                    <small>已跟随系统减少动态效果</small>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {path === "/admin" ? (
+              <TextLink href="/" className="login-pill">
+                返回发现
               </TextLink>
-            );
-          })}
-          {onQuickSearch ? (
-            <button
-              type="button"
-              className="mobile-nav-link"
-              onClick={() => {
-                setMenuOpen(false);
-                onQuickSearch();
-              }}
-            >
-              <span>搜索软件</span>
-              <kbd className="keycap">/</kbd>
-            </button>
-          ) : null}
+            ) : (
+              <TextLink href="/admin" className="login-pill">
+                目录管理
+              </TextLink>
+            )}
+          </div>
         </div>
-      </div>
-    </header>
-  );
-}
+      </header>
 
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon-15">
-      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M16 16.2 20 20.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="square" />
-    </svg>
-  );
-}
-
-function DirectoryDrawerIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon-15">
-      <rect
-        x="3.5"
-        y="4.5"
-        width="17"
-        height="15"
-        rx="1.2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <path d="M9 4.5v15M12.5 9.5h5M12.5 14h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function ThemeGlyph({ choice }: { choice: ThemeChoice }) {
-  if (choice === "light") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="icon-16">
-        <circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.7" />
-        <path
-          d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-  if (choice === "dark") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="icon-16">
-        <path
-          d="M15.6 3.8A7.8 7.8 0 1 0 20.2 14.2 6.2 6.2 0 0 1 15.6 3.8Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon-16">
-      <rect
-        x="3.5"
-        y="4.5"
-        width="17"
-        height="12"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <path d="M8.5 19.5h7M12 16.5v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
+      <nav className="mobile-nav" aria-label="移动导航">
+        <TextLink href="/" aria-current={path === "/" ? "page" : undefined}>
+          发现
+        </TextLink>
+        <TextLink href="/catalog" aria-current={path === "/catalog" ? "page" : undefined}>
+          软件库
+        </TextLink>
+        <TextLink href="/roam" aria-current={path === "/roam" ? "page" : undefined}>
+          盲选
+        </TextLink>
+        <TextLink href="/submit" aria-current={path === "/submit" ? "page" : undefined}>
+          提交
+        </TextLink>
+        <TextLink href="/saved" aria-current={path === "/saved" ? "page" : undefined}>
+          装机单{savedCount > 0 ? `(${savedCount})` : ""}
+        </TextLink>
+      </nav>
+    </>
   );
 }

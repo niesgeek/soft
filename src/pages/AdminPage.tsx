@@ -12,7 +12,6 @@ import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { Icon } from "../components/Icon";
 import { ApiError, api, clearToken, getToken, setToken, type AdminPayload } from "../lib/api";
-import { TextLink } from "../lib/router";
 
 type CategoryDraft = {
   creating: boolean;
@@ -34,6 +33,7 @@ type SoftwareDraft = {
   description: string;
   categoryId: string;
   icon: string;
+  cover: string;
   downloadUrl: string;
   homepage: string;
   sort: string;
@@ -189,6 +189,7 @@ export function AdminPage() {
       description,
       categoryId: softwareDraft.categoryId,
       icon: softwareDraft.icon.trim(),
+      cover: softwareDraft.cover.trim(),
       downloadUrl: softwareDraft.downloadUrl.trim(),
       homepage: softwareDraft.homepage.trim(),
       tags: softwareDraft.tags,
@@ -330,15 +331,9 @@ export function AdminPage() {
   }, [catalog, filter]);
 
   return (
-    <div className="page-shell">
-      <Header
-        extra={
-          <TextLink href="/" className="btn btn-sm btn-outline">
-            ← 返回名录
-          </TextLink>
-        }
-      />
-      <main className="container admin-shell">
+    <div className="page-sub">
+      <Header />
+      <main className="wrap admin-shell">
         {!authed ? (
           <form className="gate" onSubmit={onLogin}>
             <p className="kicker">ADMINISTRATION · 目录维护</p>
@@ -508,6 +503,7 @@ export function AdminPage() {
                         description: "",
                         categoryId: catalog.categories[0]?.id ?? "",
                         icon: "",
+                        cover: "",
                         downloadUrl: "",
                         homepage: "",
                         tags: [],
@@ -556,6 +552,7 @@ export function AdminPage() {
                               description: item.description,
                               categoryId: item.categoryId,
                               icon: item.icon,
+                              cover: item.cover ?? "",
                               downloadUrl: item.downloadUrl,
                               homepage: item.homepage,
                               tags: item.tags ?? [],
@@ -712,6 +709,14 @@ export function AdminPage() {
                 value={softwareDraft.icon}
                 onChange={(event) => setSoftwareDraft({ ...softwareDraft, icon: event.target.value })}
                 placeholder="https:// 或 /icons/..."
+              />
+            </label>
+            <label>
+              封面截图（可选）
+              <input
+                value={softwareDraft.cover}
+                onChange={(event) => setSoftwareDraft({ ...softwareDraft, cover: event.target.value })}
+                placeholder="https:// 或 /covers/..."
               />
             </label>
             <label>

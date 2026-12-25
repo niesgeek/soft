@@ -33,7 +33,7 @@ export function upgradeLegacyCatalog(stored: Catalog): Catalog {
     software: [
       ...stored.software.map(item => {
         const base = defaults.get(item.id);
-        return { tags: base?.tags, recommendation: base?.recommendation, ...item };
+        return { tags: base?.tags, recommendation: base?.recommendation, cover: base?.cover, ...item };
       }),
       ...additions,
     ],

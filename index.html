@@ -1,35 +1,71 @@
 <!doctype html>
-<html lang="zh-CN" data-style="tibosay">
+<html lang="zh-CN" data-palette="meadow" data-theme="light" data-motion="on">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>装机必备软件合集</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>软匣 · Softbox — 精选常用与开源软件</title>
     <meta
       name="description"
-      content="为新装的 Windows 准备一套常用软件。按分类浏览，链接尽量指向官方页面。"
+      content="把值得长留的常用软件与开源好工具收进一方软匣。按场景分类，拒绝捆绑下载器，直达官网与开源发布页。"
     />
-    <meta name="theme-color" content="#fff6e5" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <script>
       (function () {
         try {
-          var choice = localStorage.getItem("soft-theme") || "system";
-          if (choice !== "light" && choice !== "dark" && choice !== "system") {
-            choice = "system";
-          }
-          var style = localStorage.getItem("soft-style") === "editorial" ? "editorial" : "tibosay";
+          var raw = localStorage.getItem("soft-v2-appearance");
+          var pref = raw ? JSON.parse(raw) : {};
+          var palette =
+            pref.palette === "terracotta" ||
+            pref.palette === "ochre" ||
+            pref.palette === "sky" ||
+            pref.palette === "meadow"
+              ? pref.palette
+              : "meadow";
+          var choice =
+            pref.theme === "light" || pref.theme === "dark" || pref.theme === "auto"
+              ? pref.theme
+              : "auto";
           var resolved =
-            choice === "system"
+            choice === "auto"
               ? matchMedia("(prefers-color-scheme: dark)").matches
                 ? "dark"
                 : "light"
               : choice;
-          document.documentElement.dataset.theme = resolved;
-          document.documentElement.dataset.themeChoice = choice;
-          document.documentElement.dataset.style = style;
-          document.documentElement.style.colorScheme = resolved;
+          var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var motion =
+            pref.motion === "off" || pref.motion === "on"
+              ? pref.motion
+              : reduced
+                ? "off"
+                : "on";
+          var root = document.documentElement;
+          root.dataset.palette = palette;
+          root.dataset.theme = resolved;
+          root.dataset.themeChoice = choice;
+          root.dataset.motion = motion;
+          root.style.colorScheme = resolved;
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", resolved === "dark" ? style === "tibosay" ? "#17130f" : "#141413" : style === "tibosay" ? "#fff6e5" : "#F5EEE0");
+          if (meta) {
+            var color =
+              resolved === "dark"
+                ? palette === "sky"
+                  ? "#0e1724"
+                  : palette === "ochre"
+                    ? "#17130f"
+                    : palette === "terracotta"
+                      ? "#1b1412"
+                      : "#111c19"
+                : palette === "terracotta"
+                  ? "#faf6ee"
+                  : palette === "ochre"
+                    ? "#fff6e5"
+                    : palette === "sky"
+                      ? "#f1f7fd"
+                      : "#f6f5ef";
+            meta.setAttribute("content", color);
+          }
         } catch (error) {}
       })();
     </script>

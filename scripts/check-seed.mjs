@@ -34,6 +34,13 @@ for (const item of software) {
   if (!(typeof item.icon === "string" && (item.icon.startsWith("/") || isHttps(item.icon)))) {
     errors.push(`图标无效：${item.name}`);
   }
+  if (
+    item.cover !== undefined &&
+    item.cover !== "" &&
+    !(typeof item.cover === "string" && (item.cover.startsWith("/") || isHttps(item.cover)))
+  ) {
+    errors.push(`封面截图无效：${item.name}`);
+  }
   if (!item.name || !item.description) errors.push(`名称或简介为空：${item.slug}`);
 }
 

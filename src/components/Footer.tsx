@@ -1,119 +1,78 @@
 import { TextLink } from "../lib/router";
-import { useTheme, type ThemeChoice } from "../lib/theme";
 import { BrandLogo } from "./BrandLogo";
-import { ThemeGlyph } from "./Header";
-
-const THEME_LABELS: Record<ThemeChoice, string> = {
-  system: "跟随系统",
-  light: "浅色纸本",
-  dark: "深色夜读",
-};
 
 export function Footer({
-  savedCount = 0,
-  onClearSaved,
-  onViewSaved,
+  totalSoftware = 0,
+  totalCategories = 0,
 }: {
-  savedCount?: number;
-  onClearSaved?: () => void;
-  onViewSaved?: () => void;
+  totalSoftware?: number;
+  totalCategories?: number;
 }) {
-  const { choice, style, cycleTheme, cycleStyle } = useTheme();
   const year = new Date().getFullYear();
 
   return (
     <footer className="site-footer">
-      <div className="container">
-        <div className="footer-main">
-          <div className="footer-brand-block">
-            <div className="footer-brand-line">
-              <span className="brand-mark" aria-hidden="true">
-                <BrandLogo />
-              </span>
-              <div>
-                <strong className="footer-brand-title">装机必备软件合集</strong>
-                <p className="footer-en">WINDOWS ESSENTIALS · OFFICIAL DIRECTORY</p>
-              </div>
+      <div className="footer-top">
+        <div className="footer-brand">
+          <TextLink href="/" className="footer-brand-link">
+            <span className="footer-brand-mark" aria-hidden="true">
+              <BrandLogo />
+            </span>
+            <strong>软匣·Softbox</strong>
+          </TextLink>
+          <p>把值得长留的常用软件与开源工具，收进一方干净克制的软匣。</p>
+          <div className="footer-contacts">
+            <div className="footer-contact">
+              <span>维护者</span>
+              <a href="https://niepan.org/" target="_blank" rel="noopener noreferrer">
+                涅槃博客
+              </a>
             </div>
-            <p className="footer-note">
-              把重装与新装 Windows 常用的可靠工具整理成一份干净清单。链接优先指向各软件官方网站或官方发布页，告别捆绑安装器与高速下载陷阱。
-            </p>
-          </div>
-
-          <div className="footer-col">
-            <h4>站点导航</h4>
-            <ul className="footer-links">
-              <li>
-                <TextLink href="/">软件名录首页</TextLink>
-              </li>
-              <li>
-                <a href="https://soft.nie.ge/" target="_blank" rel="noreferrer">
-                  旧版归档（soft.nie.ge）↗
-                </a>
-              </li>
-              <li>
-                <a href="https://nie.su" target="_blank" rel="noreferrer">
-                  维护者 · 涅槃博客 ↗
-                </a>
-              </li>
-              <li>
-                <TextLink href="/admin">目录管理后台</TextLink>
-              </li>
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <div className="footer-col-head">
-              <h4>本地装机单</h4>
-              {savedCount > 0 && onClearSaved ? (
-                <button type="button" className="btn btn-sm btn-outline" onClick={onClearSaved}>
-                  清空记录
-                </button>
-              ) : null}
+            <div className="footer-contact">
+              <span>旧版归档</span>
+              <a href="https://soft.nie.ge/" target="_blank" rel="noopener noreferrer">
+                soft.nie.ge
+              </a>
             </div>
-            <p className="footer-note">
-              {savedCount > 0
-                ? `当前已在浏览器本地标记 ${savedCount} 款待装软件，仅保存在本机浏览器中，不上传服务器。`
-                : "点击软件卡片右上角的印记按钮可将常用软件加入本地装机单，方便重装后逐项核对下载。"}
-            </p>
-            {savedCount > 0 && onViewSaved ? (
-              <p className="footer-action-line">
-                <button type="button" className="link-arrow" onClick={onViewSaved}>
-                  查看已选的 {savedCount} 款软件 →
-                </button>
-              </p>
-            ) : null}
           </div>
         </div>
 
-        <div className="footer-bottom">
-          <p>
-            © <span>{year}</span> 装机必备 · 涅槃博客维护
-          </p>
-          <p className="footer-disclaimer">
-            收录链接均指向第三方软件官网，安装前请自行核对系统架构、版本号与数字签名。
-          </p>
-          <button
-            type="button"
-            className="footer-theme-btn"
-            onClick={cycleTheme}
-            aria-label={`切换主题，当前：${THEME_LABELS[choice]}`}
-            title={`当前：${THEME_LABELS[choice]}，点击切换`}
-          >
-            <ThemeGlyph choice={choice} />
-            <span>{THEME_LABELS[choice]}</span>
-          </button>
-          <button
-            type="button"
-            className={`footer-theme-btn${style === "tibosay" ? " is-tibosay" : ""}`}
-            onClick={cycleStyle}
-            aria-label={`切换界面风格，当前：${style === "tibosay" ? "暖纸手账 TiboSay" : "宣纸编辑部"}`}
-            aria-pressed={style === "tibosay"}
-          >
-            <span aria-hidden="true">✎</span>
-            <span>{style === "tibosay" ? "暖纸手账 TiboSay" : "宣纸编辑部"}</span>
-          </button>
+        <div className="footer-links">
+          <div>
+            <b>从这里出发</b>
+            <TextLink href="/catalog">浏览软件库</TextLink>
+            <TextLink href="/roam">盲选一波</TextLink>
+            <TextLink href="/saved">我的装机单</TextLink>
+            <TextLink href="/catalog?rec=%E7%BC%96%E8%BE%91%E7%B2%BE%E9%80%89">编辑精选</TextLink>
+            <TextLink href="/catalog?rec=%E7%83%AD%E9%97%A8%E6%8E%A8%E8%8D%90">热门推荐</TextLink>
+          </div>
+
+          <div>
+            <b>按标签探索</b>
+            <TextLink href="/catalog?tag=%E8%A3%85%E6%9C%BA%E5%BF%85%E5%A4%87">装机必备</TextLink>
+            <TextLink href="/catalog?tag=%E5%85%8D%E8%B4%B9">免费软件</TextLink>
+            <TextLink href="/catalog?tag=%E5%BC%80%E6%BA%90">开源纯净</TextLink>
+            <TextLink href="/catalog?tag=%E4%BE%BF%E6%90%BA%E7%89%88">便携免安装</TextLink>
+          </div>
+
+          <div>
+            <b>一起维护软匣</b>
+            <TextLink href="/submit">提交 / 推荐软件</TextLink>
+            <TextLink href="/catalog?source=direct">安装包直链</TextLink>
+            <TextLink href="/catalog?source=repo">开源发布页</TextLink>
+            <TextLink href="/admin">目录管理后台</TextLink>
+          </div>
         </div>
+      </div>
+
+      <div className="footer-bottom">
+        <span>© {year} 软匣·Softbox · 为常用与开源软件留一方干净之地。</span>
+        <span>
+          {totalSoftware > 0
+            ? `${totalSoftware} 款精选收录 · ${totalCategories} 大场景`
+            : "精选常用与开源软件"}
+        </span>
+        <span className="footer-safe-note">链接均优先指向官方源，下载前请核对版本与签名</span>
       </div>
     </footer>
   );

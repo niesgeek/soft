@@ -1,225 +1,50 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isDirectDownload, RECOMMENDATIONS, TAGS, type PublicCatalog, type PublicCategory, type PublicSoftware } from "../../shared/catalog";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import type { PublicSoftware } from "../../shared/catalog";
 import { Footer } from "../components/Footer";
-import { Header, type HeaderNavItem } from "../components/Header";
-import { Icon } from "../components/Icon";
-import { SidebarDirectory } from "../components/SidebarDirectory";
-import { CategoryIcon } from "../components/CategoryIcon";
-import { ManualIllustration } from "../components/ManualIllustration";
+import { Header } from "../components/Header";
+import { HeroCanvas } from "../components/HeroCanvas";
 import { SoftwareCard } from "../components/SoftwareCard";
-import { loadPublicCatalog } from "../lib/api";
-import { classifySource, extractDomain, PICKS_KEY, readPicks, writePicks, type SourceKind } from "../lib/picks";
+import { FeaturedTypeIcon } from "../components/TypeIllustrations";
+import { useCatalog } from "../lib/catalogStore";
+import { TextLink, useRouter } from "../lib/router";
 
-type SourceFilter = "all" | SourceKind;
-
-const SOURCE_OPTIONS: Array<{ value: SourceFilter; label: string }> = [
-  { value: "all", label: "全部来源" },
-  { value: "official", label: "官方页面" },
-  { value: "direct", label: "安装包直链" },
-  { value: "repo", label: "开源发布" },
-];
-
-const PICK_OPTIONS: Array<{ value: "all" | "picked"; label: string }> = [
-  { value: "all", label: "全部软件" },
-  { value: "picked", label: "我的装机单" },
-];
+const HERO_FEATURED_SLUGS = ["system", "security", "browser", "office", "dev", "tools"];
 
 export function HomePage() {
-  const [initial] = useState(() => new URLSearchParams(window.location.search));
-  const [catalog, setCatalog] = useState<PublicCatalog | null>(null);
-  const [error, setError] = useState("");
-  const [query, setQuery] = useState(initial.get("q") ?? "");
-  const [category, setCategory] = useState(initial.get("c") ?? "");
-  const [tag, setTag] = useState(() => TAGS.find(value => value === initial.get("tag")) ?? "");
-  const [collection, setCollection] = useState<string>(() => RECOMMENDATIONS.find(value => value === initial.get("rec")) ?? "");
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>(() =>
-    SOURCE_OPTIONS.find(opt => opt.value === initial.get("source"))?.value ?? "all",
-  );
-  const [pickFilter, setPickFilter] = useState<"all" | "picked">(
-    initial.get("list") === "picked" ? "picked" : "all",
-  );
-  const [picks, setPicks] = useState<string[]>(() => readPicks());
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem("soft-sidebar-collapsed") === "true";
-    } catch {
-      return false;
+  const { navigate, search } = useRouter();
+  const {
+    catalog,
+    error,
+    pickSet,
+    validPickCount,
+    lightSet,
+    categoryMap,
+    togglePick,
+    toggleLight,
+    inspect,
+  } = useCatalog();
+  const heroRef = useRef<HTMLElement>(null);
+  const [heroQuery, setHeroQuery] = useState("");
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+
+  // 兼容旧版 /?q=... /?c=... /?list=picked 链接无缝跳转到对应 V2 页面
+  useEffect(() => {
+    if (!search) return;
+    const params = new URLSearchParams(search);
+    if (params.get("list") === "picked") {
+      navigate("/saved", { replace: true });
+      return;
     }
-  });
-  const [mobileRailOpen, setMobileRailOpen] = useState(false);
-  const [scrollSlug, setScrollSlug] = useState("");
-  const [inspecting, setInspecting] = useState<PublicSoftware | null>(null);
-  const [toast, setToast] = useState("");
-  const inspect = useCallback((item: PublicSoftware) => {
-    setToast("");
-    setInspecting(item);
-  }, []);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
-  const searchRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!mobileRailOpen) return;
-    const media = window.matchMedia("(max-width: 1024px)");
-    const close = () => setMobileRailOpen(false);
-    media.addEventListener("change", close);
-    document.querySelector<HTMLElement>(".rail-mobile-close")?.focus();
-    return () => {
-      media.removeEventListener("change", close);
-      document.querySelector<HTMLElement>(".rail-drawer-trigger")?.focus({ preventScroll: true });
-    };
-  }, [mobileRailOpen]);
-
-  function toggleSidebar() {
-    setSidebarCollapsed((current) => {
-      const next = !current;
-      try {
-        localStorage.setItem("soft-sidebar-collapsed", String(next));
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  }
-
-  useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 520);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadPublicCatalog()
-      .then((data) => {
-        if (!cancelled) setCatalog(data);
-      })
-      .catch((reason: unknown) => {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : "目录暂时没有加载出来");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (category) params.set("c", category);
-    if (tag) params.set("tag", tag);
-    if (collection) params.set("rec", collection);
-    if (query) params.set("q", query);
-    if (pickFilter === "picked") params.set("list", "picked");
-    if (sourceFilter !== "all") params.set("source", sourceFilter);
-    const search = params.toString();
-    const next = search ? `/?${search}` : "/";
-    const current = `${window.location.pathname}${window.location.search}`;
-    if (window.location.pathname === "/" && current !== next) {
-      window.history.replaceState({}, "", next);
+    if (
+      params.has("q") ||
+      params.has("c") ||
+      params.has("tag") ||
+      params.has("rec") ||
+      params.has("source")
+    ) {
+      navigate(`/catalog${search}`, { replace: true });
     }
-  }, [category, query, pickFilter, sourceFilter, tag, collection]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (inspecting || event.isComposing) return;
-      if (mobileRailOpen) {
-        if (event.key === "Escape") setMobileRailOpen(false);
-        return;
-      }
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const tag = (event.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (event.key === "/") {
-        event.preventDefault();
-        focusSearch();
-      } else if (event.key === "[") {
-        event.preventDefault();
-        toggleSidebar();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [inspecting, mobileRailOpen]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 2200);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
-  const pickSet = useMemo(() => new Set(picks), [picks]);
-
-  const validPickCount = useMemo(() => {
-    if (!catalog) return picks.length;
-    const ids = new Set(catalog.software.map((item) => item.id));
-    return picks.filter((id) => ids.has(id)).length;
-  }, [catalog, picks]);
-
-  useEffect(() => {
-    const sync = (event: StorageEvent) => {
-      if (!event.key || event.key === PICKS_KEY) setPicks(readPicks());
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-
-  const togglePick = useCallback((id: string) => {
-    const exists = picks.includes(id);
-    const next = exists ? picks.filter(entry => entry !== id) : [...picks, id];
-    setPicks(next);
-    const name = catalog?.software.find(entry => entry.id === id)?.name;
-    if (!writePicks(next)) setToast("无法保存到浏览器，改动仅在当前页面有效");
-    else setToast((exists ? "已移除 · " : "已加入装机单 · ") + name);
-  }, [catalog, picks]);
-
-  function clearAllPicks() {
-    if (!window.confirm("清空本机装机单里的全部软件？")) return;
-    setPicks([]);
-    setPickFilter("all");
-    setToast(writePicks([]) ? "已清空本地装机单" : "无法清除浏览器中的记录");
-  }
-
-  function openList(scope: "all" | "picked", keyword = "", slug = "") {
-    setQuery(keyword);
-    setTag("");
-    setCollection("");
-    setSourceFilter("all");
-    setCategory(slug);
-    setPickFilter(scope);
-    scrollToId("catalog");
-  }
-
-  function focusSearch() {
-    const input = searchRef.current;
-    if (!input) return;
-    input.focus({ preventScroll: true });
-    input.scrollIntoView({ block: "center" });
-  }
-
-  function scrollToId(id: string) {
-    document.getElementById(id)?.scrollIntoView({ block: "start" });
-  }
-
-  function openRandomSoftware() {
-    if (!catalog || catalog.software.length === 0) return;
-    const pool = catalog.software;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    if (chosen) inspect(chosen);
-  }
-
-  async function copyPickManifest() {
-    if (!catalog) return;
-    const selected = catalog.software.filter((item) => pickSet.has(item.id));
-    if (selected.length === 0) return;
-    const lines = selected.map((item, idx) => `${idx + 1}. ${item.name} — ${item.downloadUrl}`);
-    const content = `Windows 装机清单（共 ${selected.length} 款）\n${lines.join("\n")}`;
-    try {
-      await navigator.clipboard.writeText(content);
-      setToast(`已复制 ${selected.length} 款软件的官方下载清单`);
-    } catch {
-      setToast("复制失败，请手动查看链接");
-    }
-  }
+  }, [search, navigate]);
 
   const categoryCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -230,733 +55,362 @@ export function HomePage() {
     return map;
   }, [catalog]);
 
-  const filteredGroups = useMemo(() => {
+  const heroCategories = useMemo(() => {
     if (!catalog) return [];
-    const keyword = query.trim().toLowerCase();
-    const selected = catalog.categories.find((item) => item.slug === category);
-    const categories = selected ? [selected] : catalog.categories;
-    const hasFilter = Boolean(keyword || tag || collection) || sourceFilter !== "all" || pickFilter === "picked";
-
-    return categories
-      .map((cat) => ({
-        category: cat,
-        software: catalog.software.filter((entry) => {
-          if (entry.categoryId !== cat.id) return false;
-          if (tag && !entry.tags?.includes(tag)) return false;
-          if (collection && entry.recommendation !== collection) return false;
-          if (pickFilter === "picked" && !pickSet.has(entry.id)) return false;
-          if (sourceFilter !== "all" && classifySource(entry).kind !== sourceFilter) return false;
-          return matchesKeyword(entry, cat, keyword);
-        }),
-      }))
-      .filter((group) => (hasFilter ? group.software.length > 0 : true));
-  }, [catalog, query, category, sourceFilter, pickFilter, pickSet, tag, collection]);
-
-  const totalVisible = filteredGroups.reduce((sum, group) => sum + group.software.length, 0);
-  const activeCategory = catalog?.categories.find((item) => item.slug === category);
-  const hasAnyFilter =
-    Boolean(query.trim() || tag || collection || category) || sourceFilter !== "all" || pickFilter !== "all";
-
-  useEffect(() => {
-    if (category || pickFilter === "picked") {
-      setScrollSlug("");
-      return;
-    }
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>(".catalog-group[data-category-slug]"),
+    const bySlug = new Map(catalog.categories.map((cat) => [cat.slug, cat]));
+    const picked = HERO_FEATURED_SLUGS.map((slug) => bySlug.get(slug)).filter(
+      (cat): cat is NonNullable<typeof cat> => Boolean(cat),
     );
-    if (sections.length === 0) {
-      setScrollSlug("");
-      return;
-    }
-
-    const updateActiveOnScroll = () => {
-      const catalogEl = document.getElementById("catalog");
-      if (!catalogEl || catalogEl.getBoundingClientRect().top > 220) {
-        setScrollSlug("");
-        return;
-      }
-      let current = "";
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= 160) {
-          current = section.dataset.categorySlug ?? "";
-        } else {
-          break;
-        }
-      }
-      if (!current && sections[0]) {
-        current = sections[0].dataset.categorySlug ?? "";
-      }
-      setScrollSlug(current);
-    };
-
-    updateActiveOnScroll();
-    window.addEventListener("scroll", updateActiveOnScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateActiveOnScroll);
-  }, [filteredGroups, category, pickFilter]);
-
-  function handleSidebarCategory(slug: string) {
-    if (!category && pickFilter === "all") {
-      const target = document.getElementById(`group-${slug}`);
-      if (target) {
-        setScrollSlug(slug);
-        target.scrollIntoView({ block: "start" });
-        return;
-      }
-    }
-    if (pickFilter === "picked") {
-      setPickFilter("all");
-      setCategory("");
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const target = document.getElementById(`group-${slug}`);
-          if (target) {
-            setScrollSlug(slug);
-            target.scrollIntoView({ block: "start" });
-          } else {
-            scrollToId("catalog");
-          }
-        });
-      });
-      return;
-    }
-    if (category === slug) {
-      setCategory("");
-      return;
-    }
-    setCategory(slug);
-    scrollToId("catalog");
-  }
-
-  const navItems: HeaderNavItem[] = [
-    {
-      id: "overview",
-      label: "首页",
-      href: "#top",
-      active: pickFilter === "all" && !category,
-      onClick: () => {
-        setPickFilter("all");
-        window.scrollTo({ top: 0 });
-      },
-    },
-    {
-      id: "topics",
-      label: "分类导览",
-      href: "#topics",
-      onClick: () => scrollToId("topics"),
-    },
-    {
-      id: "catalog",
-      label: "软件名录",
-      href: "#catalog",
-      onClick: () => openList("all"),
-    },
-    {
-      id: "picks",
-      label: "装机单",
-      href: "#catalog",
-      badge: validPickCount,
-      active: pickFilter === "picked",
-      onClick: () => openList("picked"),
-    },
-    {
-      id: "admin",
-      label: "管理",
-      href: "/admin",
-    },
-  ];
-
-  const updatedDate = useMemo(() => {
-    if (!catalog?.updatedAt) return "持续维护";
-    const parsed = new Date(catalog.updatedAt);
-    if (Number.isNaN(parsed.getTime()) || parsed.getFullYear() < 2020) return "官方源校验";
-    return `${parsed.getFullYear()}.${String(parsed.getMonth() + 1).padStart(2, "0")}`;
+    return picked.length >= 6 ? picked.slice(0, 6) : catalog.categories.slice(0, 6);
   }, [catalog]);
 
-  const inspectingCategory = inspecting
-    ? catalog?.categories.find((cat) => cat.id === inspecting.categoryId)?.name
-    : undefined;
+  // 编辑精选 3 张旗舰卡片（支持点击“换一组”洗牌）
+  const featuredItems = useMemo<PublicSoftware[]>(() => {
+    if (!catalog || catalog.software.length === 0) return [];
+    const pool = catalog.software.filter(
+      (item) => item.recommendation === "编辑精选" || item.tags?.includes("装机必备"),
+    );
+    const source = pool.length >= 3 ? pool : catalog.software;
+    if (shuffleSeed === 0) {
+      const editors = catalog.software.filter((item) => item.recommendation === "编辑精选");
+      if (editors.length >= 3) return editors.slice(0, 3);
+      return source.slice(0, 3);
+    }
+    const copy = [...source];
+    // 使用轻量确定性洗牌，确保每次点“换一组”都会换出新鲜组合
+    let s = shuffleSeed * 2654435761;
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+    }
+    return copy.slice(0, 3);
+  }, [catalog, shuffleSeed]);
+
+  // 更多推荐 6 张网格卡片（优先热门推荐 + 多分类覆盖，避开顶部已展示的 3 款）
+  const moreItems = useMemo<PublicSoftware[]>(() => {
+    if (!catalog) return [];
+    const shown = new Set(featuredItems.map((item) => item.id));
+    const hot = catalog.software.filter(
+      (item) => !shown.has(item.id) && item.recommendation === "热门推荐",
+    );
+    const rest: PublicSoftware[] = [];
+    const seenCats = new Set(hot.map((item) => item.categoryId));
+    for (const item of catalog.software) {
+      if (shown.has(item.id) || hot.some((h) => h.id === item.id)) continue;
+      if (!seenCats.has(item.categoryId)) {
+        rest.push(item);
+        seenCats.add(item.categoryId);
+      }
+      if (hot.length + rest.length >= 6) break;
+    }
+    return [...hot, ...rest].slice(0, 6);
+  }, [catalog, featuredItems]);
+
+  const totalSoftware = catalog?.software.length ?? 0;
+  const totalCategories = catalog?.categories.length ?? 0;
+  const progressPct =
+    totalSoftware > 0 ? Math.min(100, Math.round((validPickCount / Math.min(totalSoftware, 20)) * 100)) : 0;
+
+  function onHeroSearch(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = heroQuery.trim();
+    navigate(trimmed ? `/catalog?q=${encodeURIComponent(trimmed)}` : "/catalog");
+  }
 
   return (
-    <div
-      id="top"
-      className={
-        sidebarCollapsed ? "workspace-shell is-rail-collapsed" : "workspace-shell"
-      }
-    >
-      <a className="skip" href="#content">
+    <div className="page-home">
+      <a className="skip" href="#main">
         跳到主要内容
       </a>
+      <Header savedCount={validPickCount} />
 
-      <SidebarDirectory
-        categories={catalog?.categories ?? []}
-        categoryCounts={categoryCounts}
-        totalCount={catalog?.software.length ?? 0}
-        pickedCount={validPickCount}
-        activeSlug={category || scrollSlug}
-        isPickedView={pickFilter === "picked"}
-        isFilteredCategory={Boolean(category)}
-        collapsed={sidebarCollapsed}
-        mobileOpen={mobileRailOpen}
-        onToggleCollapse={toggleSidebar}
-        onCloseMobile={() => setMobileRailOpen(false)}
-        onSelectAll={() => openList("all")}
-        onSelectPicks={() => openList("picked")}
-        onSelectCategory={handleSidebarCategory}
-      />
+      <main id="main">
+        {/* 全宽头图 Hero（用户昼/夜双头图 + siteclub Canvas 风筝与起风动效 + 波浪分界） */}
+        <section ref={heroRef} className="hero" aria-label="站点发现入口">
+          <HeroCanvas heroRef={heroRef} />
 
-      <div className="page-shell workspace-main" inert={mobileRailOpen}>
-        <Header
-          navItems={navItems}
-          onQuickSearch={focusSearch}
-          onOpenDirectory={() => setMobileRailOpen(true)}
-        />
+          <svg
+            className="hero-bank"
+            viewBox="0 0 1440 50"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M0 8Q180 37 372 22T740 29C960 63 1108 -3 1278 17Q1370 33 1440 12V50H0Z"
+            />
+          </svg>
 
-        <main id="content">
-        <section className="hero-section" aria-label="站点导览">
-          <div className="container hero-grid">
-            <div className="hero-copy-col">
-              <p className="manual-label">Windows 装机手册</p>
-              <h1 className="hero-display">新装系统，<br /><span>先装这些。</span></h1>
-              <p className="hero-lead">按用途挑选常用软件，直达官网或开源发布页。</p>
-              <form className="manual-search" role="search" aria-label="搜索全部软件" onSubmit={event => {
-                event.preventDefault();
-                const keyword = new FormData(event.currentTarget).get("keyword");
-                openList("all", String(keyword ?? "").trim());
-              }}>
-                <input type="search" name="keyword" placeholder="搜索软件、用途或域名" aria-label="搜索全部软件" enterKeyHint="search" />
-                <button className="btn btn-primary">搜索</button>
-              </form>
-              <div className="hero-actions">
-                <button type="button" onClick={() => openList("all")}>浏览全部软件 →</button>
-                <button type="button" onClick={openRandomSoftware} disabled={!catalog?.software.length}>随机看一款 ↗</button>
-              </div>
-            </div>
-            <figure className="hero-art">
-              <ManualIllustration />
-              <figcaption>{catalog ? `收录 ${catalog.software.length} 款软件 · ${catalog.categories.length} 个分类 · ${updatedDate}` : error ? "目录加载失败" : "正在读取目录…"}</figcaption>
-            </figure>
-          </div>
-        </section>
+          <div className="wrap">
+            <h1>
+              <span>把趁手的好软件</span>
+              收进一方
+              <span className="field-hand-word">软匣</span>
+            </h1>
+            <p className="hero-sub">
+              收录 {totalSoftware || 95} 款精选常用软件与开源工具，按场景整理，拒绝捆绑下载器，每一款都直达官方源头。
+            </p>
 
-        <section className="principles-band" aria-label="装机单使用说明">
-          <div className="container guide-line">
-            <span><CategoryIcon slug="browser" /> 查看下载域名与来源</span>
-            <span><CategoryIcon slug="picks" /> 点「+」加入本地装机单</span>
-            <button type="button" onClick={() => openList("picked")}>查看装机单（{validPickCount}） →</button>
-          </div>
-        </section>
-
-        {catalog && <div className="container recommendations">
-          {RECOMMENDATIONS.map(title => {
-            const items = catalog.software.filter(item => item.recommendation === title);
-            if (!items.length) return null;
-            return (
-              <section className="recommendation-row" key={title} aria-label={title}>
-                <h2>{title}</h2>
-                <div className="recommendation-items">
-                  {items.map(item => <button type="button" key={item.id} onClick={() => inspect(item)} aria-haspopup="dialog">
-                    <span className="icon-plate tiny"><Icon src={item.icon} name={item.name} /></span>
-                    {item.name}
-                  </button>)}
-                </div>
-              </section>
-            );
-          })}
-        </div>}
-
-        <section id="topics" className="section section-tinted" aria-labelledby="topics-heading">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <h2 id="topics-heading" className="section-title">
-                  按用途浏览
-                </h2>
-              </div>
-              <p className="section-lead">
-                选择分类查看软件，再次选择可返回全部。
-              </p>
-            </div>
-
-            <div className="topic-grid">
-              {catalog?.categories.map((cat, idx) => {
-                const count = categoryCounts.get(cat.id) ?? 0;
-                const active = category === cat.slug;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className={active ? "topic-card is-active" : "topic-card"}
-                    aria-pressed={active}
-                    onClick={() => openList("all", "", active ? "" : cat.slug)}
+            <div className="field-discover">
+              <form className="searchbar" role="search" onSubmit={onHeroSearch}>
+                <label className="field">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    aria-hidden="true"
                   >
-                    <div className="topic-card-top">
-                      <span className="topic-badge">
-                        <CategoryIcon slug={cat.slug} />
-                        <span className="topic-serial">{String(idx + 1).padStart(2, "0")}</span>
-                      </span>
-                      <span className="topic-count">{count} 款</span>
-                    </div>
-                    <h3 className="topic-name">{cat.name}</h3>
-                    <p className="topic-desc">{cat.description}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 软件名录与专业筛选工具栏（致敬 nm.fs.kg /interpretations/ 目录页） */}
-        <section id="catalog" className="section catalog-section" aria-labelledby="catalog-heading">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <p className="kicker">SOFTWARE DIRECTORY · 完整名录</p>
-                <h2 id="catalog-heading" className="section-title">
-                  {pickFilter === "picked"
-                    ? "我的本地装机单"
-                    : activeCategory
-                      ? activeCategory.name
-                      : "全部必备软件"}
-                </h2>
-              </div>
-              <div className="section-meta-actions">
-                {validPickCount > 0 ? (
-                  <button type="button" className="btn btn-sm btn-outline" onClick={() => void copyPickManifest()}>
-                    复制装机单链接（{validPickCount}）
-                  </button>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="catalog-toolbar">
-              <div className="toolbar-row-main">
-                <form
-                  className="catalog-search"
-                  role="search"
-                  onSubmit={(event) => event.preventDefault()}
-                >
-                  <label className="sr-only" htmlFor="site-search">
-                    搜索软件名称、用途或域名
-                  </label>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="catalog-search-icon">
-                    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
-                    <path
-                      d="M16 16.2 20 20.2"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="square"
-                    />
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="m16 16 4 4" />
                   </svg>
                   <input
-                    ref={searchRef}
-                    id="site-search"
                     type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="搜索名称、用途或域名"
-                    enterKeyHint="search"
-                    autoComplete="off"
+                    value={heroQuery}
+                    onChange={(event) => setHeroQuery(event.target.value)}
+                    placeholder="搜索软件名称、用途、标签或官方域名"
+                    maxLength={120}
                   />
-                  {query ? (
-                    <button
-                      type="button"
-                      className="search-clear"
-                      aria-label="清空搜索词"
-                      onClick={() => setQuery("")}
-                    >
-                      ×
-                    </button>
-                  ) : null}
-                </form>
+                </label>
+                <button className="search-submit" type="submit">
+                  搜索
+                </button>
+              </form>
 
-                <div className="toolbar-selects">
-                  <CustomSelect label="软件标签" value={tag} onChange={setTag}
-                    options={[{ value: "", label: "全部标签" }, ...TAGS.map(value => ({ value, label: value }))]} />
-                  <CustomSelect label="推荐栏目" value={collection} onChange={setCollection}
-                    options={[{ value: "", label: "不限推荐" }, ...RECOMMENDATIONS.map(value => ({ value, label: value }))]} />
-                  <CustomSelect
-                    label="来源类型"
-                    value={sourceFilter}
-                    options={SOURCE_OPTIONS}
-                    onChange={setSourceFilter}
-                  />
-                  <CustomSelect
-                    label="清单范围"
-                    value={pickFilter}
-                    options={PICK_OPTIONS.map((opt) =>
-                      opt.value === "picked"
-                        ? { ...opt, label: `我的装机单 (${validPickCount})` }
-                        : opt,
-                    )}
-                    onChange={setPickFilter}
-                  />
-                </div>
-              </div>
-
-              <div className="toolbar-row-chips">
-                <div className="chip-scroll" role="group" aria-label="按分类筛选">
-                  <button
-                    type="button"
-                    aria-pressed={!category}
-                    className={!category ? "chip is-active" : "chip"}
-                    onClick={() => setCategory("")}
-                  >
-                    <CategoryIcon slug="all" />
-                    <span>全部</span>
-                  </button>
-                  {catalog?.categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      aria-pressed={category === cat.slug}
-                      className={category === cat.slug ? "chip is-active" : "chip"}
-                      onClick={() => setCategory(category === cat.slug ? "" : cat.slug)}
-                    >
-                      <CategoryIcon slug={cat.slug} />
-                      <span>{cat.name}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="result-summary">
-                  <span className="result-count" role="status">
-                    {catalog ? `共 ${totalVisible} 款软件` : "正在读取…"}
-                  </span>
-                  {hasAnyFilter ? (
-                    <button
-                      type="button"
-                      className="reset-filter-btn"
-                      onClick={() => openList("all")}
-                    >
-                      重置筛选
-                    </button>
-                  ) : null}
-                </div>
-              </div>
+              <TextLink className="roam-entry" href="/roam">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.85"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <g transform="rotate(-13 12 12)">
+                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                    <path d="M8 8h.1M12 12h.1M16 16h.1M16 8h.1M8 16h.1" strokeWidth="2.8" />
+                  </g>
+                </svg>
+                盲选一波
+              </TextLink>
             </div>
+          </div>
+        </section>
 
-            {!catalog && !error ? <SkeletonGrid /> : null}
+        {/* 虚线弧形轨迹 6 大核心装机场景入口（致敬 siteclub .type-chips） */}
+        <section className="types-band" aria-label="按常用场景浏览">
+          <div className="wrap">
+            <nav className="type-chips" aria-label="按场景快速进入软件库">
+              <svg
+                className="field-trail"
+                viewBox="0 0 1200 60"
+                preserveAspectRatio="none"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M100 40 Q195 -3 300 22 T500 40 T700 21 T900 40 Q1008 63 1100 20"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeDasharray="2 7"
+                  strokeLinecap="round"
+                />
+              </svg>
+              {heroCategories.map((cat) => (
+                <TextLink
+                  key={cat.id}
+                  className="type-entry"
+                  href={`/catalog?c=${encodeURIComponent(cat.slug)}`}
+                  aria-label={`${cat.name}（${categoryCounts.get(cat.id) ?? 0} 款）`}
+                >
+                  <FeaturedTypeIcon slug={cat.slug} />
+                  <span>{cat.name}</span>
+                </TextLink>
+              ))}
+            </nav>
+          </div>
+        </section>
 
-            {error ? (
-              <div className="state-box">
-                <p className="state-title">名录读取未完成</p>
-                <p className="state-desc">{error}</p>
+        {/* 编辑精选（1.5fr + 1fr + 1fr 旗舰三卡 + 换一组） */}
+        <section className="block">
+          <div className="wrap">
+            <div className="section-line">
+              <h2>编辑精选</h2>
+              <span className="section-line-actions">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn ghost"
+                  onClick={() => setShuffleSeed((s) => s + 1)}
+                  disabled={!catalog}
+                >
+                  换一组
+                </button>
+                <TextLink className="text-link" href="/catalog">
+                  浏览全部 {totalSoftware || ""} 款软件 →
+                </TextLink>
+              </span>
+            </div>
+
+            {error ? (
+              <div className="empty">
+                <p>{error}</p>
+                <button
+                  type="button"
+                  className="btn"
                   onClick={() => window.location.reload()}
                 >
                   重新加载
                 </button>
               </div>
-            ) : null}
-
-            {catalog && totalVisible === 0 ? (
-              <div className="state-box">
-                <p className="state-title">
-                  {pickFilter === "picked" && validPickCount === 0
-                    ? "你的本地装机单还是空的"
-                    : `没有找到匹配「${query.trim() || activeCategory?.name || "当前筛选"}」的软件`}
-                </p>
-                <p className="state-desc">
-                  {pickFilter === "picked" && validPickCount === 0
-                    ? "浏览全部名录时点击软件卡片右上角的「+」按钮，即可将常用工具收入装机单。"
-                    : "试试缩短关键词、切换分类，或重置筛选条件。"}
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => openList("all")}
-                >
-                  查看全部软件
-                </button>
-              </div>
-            ) : null}
-
-            {catalog && totalVisible > 0 ? (
-              <div className="catalog-groups">
-                {filteredGroups.map((group) => (
-                  <section
-                    key={group.category.id}
-                    id={`group-${group.category.slug}`}
-                    data-category-slug={group.category.slug}
-                    className="catalog-group"
-                    aria-labelledby={`cat-${group.category.slug}`}
-                  >
-                    <div className="group-header">
-                      <div className="group-header-main">
-                        <span className="group-seal" aria-hidden="true">
-                          <CategoryIcon slug={group.category.slug} />
-                        </span>
-                        <div>
-                          <h3 id={`cat-${group.category.slug}`}>{group.category.name}</h3>
-                          <p>{group.category.description}</p>
-                        </div>
-                      </div>
-                      <span className="group-count">{group.software.length} 款</span>
-                    </div>
-
-                    {group.software.length === 0 ? (
-                      <p className="group-empty">该分类下暂无启用的软件条目。</p>
-                    ) : (
-                      <div className="cards-grid">
-                        {group.software.map((item, idx) => (
-                          <SoftwareCard
-                            key={item.id}
-                            item={item}
-                            index={idx}
-                            categoryName={
-                              (query.trim() || pickFilter === "picked" || sourceFilter !== "all") &&
-                              !activeCategory
-                                ? group.category.name
-                                : undefined
-                            }
-                            picked={pickSet.has(item.id)}
-                            onTogglePick={togglePick}
-                            onInspect={inspect}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </section>
+            ) : !catalog ? (
+              <div className="showcase">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className={i === 0 ? "feature-card feature-lead skeleton-box" : "feature-card skeleton-box"}
+                  />
                 ))}
               </div>
-            ) : null}
+            ) : (
+              <div className="showcase">
+                {featuredItems.map((item, idx) => (
+                  <SoftwareCard
+                    key={item.id}
+                    item={item}
+                    categoryName={categoryMap.get(item.categoryId)}
+                    variant="feature"
+                    lead={idx === 0}
+                    picked={pickSet.has(item.id)}
+                    lit={lightSet.has(item.id)}
+                    onTogglePick={togglePick}
+                    onToggleLight={toggleLight}
+                    onInspect={inspect}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* 装机清单进度横幅（复刻 siteclub .tracks-banner） */}
+            <div className="tracks-banner">
+              <div>
+                <span className="kicker" style={{ color: "inherit" }}>
+                  软匣装机单
+                </span>
+                <h2>收进你的常用清单</h2>
+                <p>把心仪的常用软件与开源工具顺手收藏，一键复制整份官方下载链接</p>
+              </div>
+              <div className="spacer" />
+              <div>
+                <p>
+                  已挑选 <b>{validPickCount}</b> 款 · 全库 {totalSoftware || 95} 款
+                </p>
+                <div className="meter" aria-hidden="true">
+                  <i style={{ width: `${Math.max(validPickCount > 0 ? 12 : 4, progressPct)}%` }} />
+                </div>
+              </div>
+              <TextLink className="btn lime" href="/saved">
+                {validPickCount > 0 ? "查看我的装机单" : "去挑装机单"}
+              </TextLink>
+            </div>
+          </div>
+        </section>
+
+        {/* 更多推荐 + 右侧场景导览栏（复刻 siteclub .home-grid） */}
+        <section className="block">
+          <div className="wrap">
+            <div className="home-grid">
+              <div>
+                <div className="section-line">
+                  <h2>热门与场景推荐</h2>
+                  <TextLink className="text-link" href="/catalog?tag=%E5%85%8D%E8%B4%B9">
+                    更多免费纯净软件 →
+                  </TextLink>
+                </div>
+
+                {!catalog ? (
+                  <ul className="work-grid">
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <li key={i} className="work-card skeleton-box" />
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="work-grid">
+                    {moreItems.map((item) => (
+                      <SoftwareCard
+                        key={item.id}
+                        item={item}
+                        categoryName={categoryMap.get(item.categoryId)}
+                        variant="grid"
+                        picked={pickSet.has(item.id)}
+                        lit={lightSet.has(item.id)}
+                        onTogglePick={togglePick}
+                        onToggleLight={toggleLight}
+                        onInspect={inspect}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <aside className="reading-col" aria-label="软匣索引与快捷榜单">
+                <div className="side-card">
+                  <span className="kicker">收录原则 · 纯净直达</span>
+                  <h3>只收真正趁手的常用与开源软件</h3>
+                  <p className="side-note">
+                    每一条收录都优先指向软件官网或 GitHub Releases 开源发布页，安装前可点开核验真实域名，远离推广壳与捆绑下载器。
+                  </p>
+                  <TextLink className="text-link" href="/catalog?source=repo">
+                    浏览开源发布页汇总 →
+                  </TextLink>
+                </div>
+
+                <div className="rank-links">
+                  <TextLink href="/catalog?tag=%E8%A3%85%E6%9C%BA%E5%BF%85%E5%A4%87">
+                    精选必备榜
+                    <small>日常装机首选</small>
+                  </TextLink>
+                  <TextLink href="/catalog?tag=%E5%BC%80%E6%BA%90">
+                    开源纯净榜
+                    <small>免费透明可审计</small>
+                  </TextLink>
+                </div>
+
+                <div className="side-card">
+                  <span className="kicker">全部 {totalCategories || 14} 大场景</span>
+                  <p className="side-note">按日常使用场景归类，点选直接进入软件库筛选。</p>
+                  <ul className="topic-list">
+                    {catalog?.categories.map((cat) => (
+                      <li key={cat.id}>
+                        <TextLink href={`/catalog?c=${encodeURIComponent(cat.slug)}`}>
+                          <div className="topic-row">
+                            <b>{cat.name}</b>
+                            <span className="topic-row-count">
+                              {categoryCounts.get(cat.id) ?? 0} 款
+                            </span>
+                          </div>
+                          <p>{cat.description}</p>
+                        </TextLink>
+                      </li>
+                    ))}
+                  </ul>
+                  <TextLink className="text-link" href="/catalog">
+                    打开完整软件库 →
+                  </TextLink>
+                </div>
+              </aside>
+            </div>
           </div>
         </section>
       </main>
 
-        <Footer
-          savedCount={validPickCount}
-          onClearSaved={clearAllPicks}
-          onViewSaved={() => openList("picked")}
-        />
-      </div>
-
-      {inspecting ? (
-        <SoftwareDetailModal
-          feedback={toast}
-          item={inspecting}
-          categoryName={inspectingCategory}
-          picked={pickSet.has(inspecting.id)}
-          onTogglePick={() => togglePick(inspecting.id)}
-          onClose={() => setInspecting(null)}
-          onCopyUrl={async (url) => {
-            try {
-              await navigator.clipboard.writeText(url);
-              setToast("已复制官方链接");
-            } catch {
-              setToast("复制失败，请右键链接复制");
-            }
-          }}
-        />
-      ) : null}
-
-      <div className={toast ? "toast is-visible" : "toast"} role="status" aria-live="polite">
-        {!inspecting && toast}
-      </div>
-
-      {showBackToTop ? (
-        <button
-          type="button"
-          className="back-to-top"
-          aria-label="回到页面顶部"
-          title="回到顶部"
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "auto"
-                : "smooth",
-            })
-          }
-        >
-          ↑
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-function CustomSelect<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: Array<{ value: T; label: string }>;
-  onChange: (next: T) => void;
-}) {
-  return (
-    <label className="fs-select">
-      <span className="sr-only">{label}</span>
-      <select className="fs-select-btn" value={value} onChange={event => onChange(event.target.value as T)}>
-        {options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-      </select>
-      <span className="fs-select-caret" aria-hidden="true" />
-    </label>
-  );
-}
-
-function SoftwareDetailModal({
-  feedback,
-  item,
-  categoryName,
-  picked,
-  onTogglePick,
-  onClose,
-  onCopyUrl,
-}: {
-  feedback: string;
-  item: PublicSoftware;
-  categoryName?: string;
-  picked: boolean;
-  onTogglePick: () => void;
-  onClose: () => void;
-  onCopyUrl: (url: string) => void;
-}) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const source = classifySource(item);
-  const downloadDomain = extractDomain(item.downloadUrl);
-  const homeDomain = item.homepage ? extractDomain(item.homepage) : "";
-  const same = !item.homepage || item.homepage === item.downloadUrl;
-  const primaryLabel = same && !isDirectDownload(item.downloadUrl) ? "前往官方页面" : "前往官方下载";
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-
-    // Fallback for browsers without declarative `closedby="any"` support (e.g. Safari)
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      const onBackdropClick = (event: MouseEvent) => {
-        if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        const inside =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width;
-        if (!inside) dialog.close();
-      };
-      dialog.addEventListener("click", onBackdropClick);
-      return () => dialog.removeEventListener("click", onBackdropClick);
-    }
-  }, []);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      className="entry-modal"
-      aria-labelledby="detail-modal-title"
-      onClose={onClose}
-      {...({ closedby: "any" } as Record<string, string>)}
-    >
-      <div className="entry-modal-panel">
-        <div className="entry-modal-top">
-          <p className="kicker">SOFTWARE ENTRY · 条目核验</p>
-          <button
-            type="button"
-            className="icon-close-btn"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="关闭弹窗"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="entry-modal-hero">
-          <div className="icon-plate large">
-            <Icon src={item.icon} name={item.name} />
-          </div>
-          <div className="entry-modal-heading">
-            <div className="entry-modal-badges">
-              {categoryName ? <span className="meta-tag">{categoryName}</span> : null}
-              <span className={`source-badge source-${source.kind}`}>{source.label}</span>
-            </div>
-            <h2 id="detail-modal-title">{item.name}</h2>
-            <p className="software-tags">{[item.recommendation, ...(item.tags ?? [])].filter(Boolean).join(" · ")}</p>
-          </div>
-        </div>
-
-        <p className="entry-modal-desc">{item.description}</p>
-
-        <div className="entry-verify-box">
-          <div className="verify-row">
-            <span className="verify-label">下载源域名</span>
-            <code className="verify-value">{downloadDomain || item.downloadUrl}</code>
-          </div>
-          <div className="verify-row">
-            <span className="verify-label">目标地址</span>
-            <span className="verify-url">{item.downloadUrl}</span>
-          </div>
-          {!same && item.homepage ? (
-            <div className="verify-row">
-              <span className="verify-label">官方网站</span>
-              <span className="verify-url">{homeDomain || item.homepage}</span>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="entry-modal-actions">
-          <a
-            className="btn btn-primary"
-            href={item.downloadUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span>{primaryLabel}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          {!same && item.homepage ? (
-            <a
-              className="btn btn-outline"
-              href={item.homepage}
-              target="_blank"
-              rel="noreferrer"
-            >
-              打开官网 ↗
-            </a>
-          ) : null}
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => onCopyUrl(item.downloadUrl)}
-          >
-            复制链接
-          </button>
-          <button
-            type="button"
-            className={picked ? "btn btn-gold" : "btn btn-ghost"}
-            onClick={onTogglePick}
-          >
-            {picked ? "✓ 已在装机单" : "+ 加入装机单"}
-          </button>
-        </div>
-        <p role="status" className="modal-feedback">{feedback}</p>
-      </div>
-    </dialog>
-  );
-}
-
-function matchesKeyword(item: PublicSoftware, category: PublicCategory, keyword: string): boolean {
-  if (!keyword) return true;
-  const domain = `${extractDomain(item.homepage || "")} ${extractDomain(item.downloadUrl)}`;
-  return [item.name, item.slug, item.description, category.name, domain, item.recommendation, ...(item.tags ?? [])].join(" ")
-    .toLowerCase()
-    .includes(keyword);
-}
-
-function SkeletonGrid() {
-  return (
-    <div className="cards-grid" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="soft-card skeleton-card" />
-      ))}
+      <Footer totalSoftware={totalSoftware} totalCategories={totalCategories} />
     </div>
   );
 }

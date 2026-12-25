@@ -9,35 +9,51 @@ import {
 
 type RouterContextValue = {
   path: string;
-  navigate: (to: string) => void;
+  search: string;
+  navigate: (to: string, options?: { replace?: boolean }) => void;
 };
 
 const RouterContext = createContext<RouterContextValue | null>(null);
 
-function currentPath(): string {
-  return window.location.pathname.replace(/\/+$/, "") || "/";
+function readLocation(): { path: string; search: string } {
+  return {
+    path: window.location.pathname.replace(/\/+$/, "") || "/",
+    search: window.location.search,
+  };
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(currentPath);
+  const [loc, setLoc] = useState(readLocation);
 
   useEffect(() => {
-    const onPop = () => setPath(currentPath());
+    const onPop = () => setLoc(readLocation());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const navigate = (to: string) => {
+  const navigate = (to: string, options?: { replace?: boolean }) => {
     const url = new URL(to, window.location.origin);
     const next = `${url.pathname}${url.search}${url.hash}`;
-    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-      window.history.pushState({}, "", next);
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) {
+      if (options?.replace) {
+        window.history.replaceState({}, "", next);
+      } else {
+        window.history.pushState({}, "", next);
+      }
     }
-    if (!url.hash) window.scrollTo({ top: 0, behavior: "instant" });
-    setPath(url.pathname.replace(/\/+$/, "") || "/");
+    const nextPath = url.pathname.replace(/\/+$/, "") || "/";
+    if (!url.hash && nextPath !== loc.path) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    setLoc({ path: nextPath, search: url.search });
   };
 
-  return <RouterContext.Provider value={{ path, navigate }}>{children}</RouterContext.Provider>;
+  return (
+    <RouterContext.Provider value={{ path: loc.path, search: loc.search, navigate }}>
+      {children}
+    </RouterContext.Provider>
+  );
 }
 
 export function useRouter(): RouterContextValue {

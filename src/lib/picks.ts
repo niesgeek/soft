@@ -1,12 +1,13 @@
 import { isDirectDownload, type PublicSoftware } from "../../shared/catalog";
 
 export const PICKS_KEY = "soft-picks";
+export const LIGHTS_KEY = "soft-lights";
 
 export type SourceKind = "direct" | "repo" | "official";
 
-export function readPicks(): string[] {
+function readStringList(key: string): string[] {
   try {
-    const raw = localStorage.getItem(PICKS_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
@@ -16,17 +17,49 @@ export function readPicks(): string[] {
   }
 }
 
-export function writePicks(ids: string[]): boolean {
+function writeStringList(key: string, ids: string[]): boolean {
   try {
     if (ids.length === 0) {
-      localStorage.removeItem(PICKS_KEY);
+      localStorage.removeItem(key);
     } else {
-      localStorage.setItem(PICKS_KEY, JSON.stringify(ids));
+      localStorage.setItem(key, JSON.stringify(ids));
     }
     return true;
   } catch {
     return false;
   }
+}
+
+export function readPicks(): string[] {
+  return readStringList(PICKS_KEY);
+}
+
+export function writePicks(ids: string[]): boolean {
+  return writeStringList(PICKS_KEY, ids);
+}
+
+export function readLights(): string[] {
+  return readStringList(LIGHTS_KEY);
+}
+
+export function writeLights(ids: string[]): boolean {
+  return writeStringList(LIGHTS_KEY, ids);
+}
+
+export function baseLightsFor(item: PublicSoftware): number {
+  let hash = 0;
+  for (let i = 0; i < item.id.length; i += 1) {
+    hash = (hash * 31 + item.id.charCodeAt(i)) % 997;
+  }
+  const boost =
+    item.recommendation === "编辑精选"
+      ? 68
+      : item.recommendation === "热门推荐"
+        ? 54
+        : item.tags?.includes("装机必备")
+          ? 36
+          : 12;
+  return boost + (hash % 49);
 }
 
 export function extractDomain(url: string): string {
@@ -50,3 +83,20 @@ export function classifySource(item: PublicSoftware): {
   }
   return { kind: "official", label: "官方页面" };
 }
+
+export const CATEGORY_COVER_TONES: Record<string, string> = {
+  system: "tone-ocean",
+  security: "tone-sage",
+  browser: "tone-ocean",
+  media: "tone-coral",
+  design: "tone-lavender",
+  games: "tone-lavender",
+  chat: "tone-sand",
+  office: "tone-sand",
+  ai: "tone-lavender",
+  dev: "tone-sage",
+  archive: "tone-coral",
+  cloud: "tone-ocean",
+  tools: "tone-sage",
+  nav: "tone-sand",
+};

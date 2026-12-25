@@ -1,6 +1,6 @@
 # 装机必备软件合集 
 
-给新装的 Windows 用的软件目录。前台按分类浏览、搜索，并打开官方下载页；后台用密码维护分类和软件。这是 [soft.nie.ge](https://soft.nie.ge/) 的升级版，由 [涅槃博客](https://nie.su) 维护。
+给新装的 Windows 用的软件目录。前台按分类浏览、搜索，并打开官方下载页；后台用密码维护分类和软件。这是 [soft.nie.ge](https://soft.nie.ge/) 的升级版，由 [涅槃博客](https://niepan.org/) 维护。
 
 技术上是 Vite + React 的静态站，接口放在 Cloudflare Pages Functions 里。目录存在 Workers KV 的一个 JSON 里；KV 为空或还没绑定时，接口回退到仓库里的 `data/software.json`。
 

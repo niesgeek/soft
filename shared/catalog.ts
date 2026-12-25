@@ -15,6 +15,7 @@ export const RECOMMENDATIONS = ["编辑精选", "热门推荐"] as const;
 export type Software = {
   tags?: string[];
   recommendation?: typeof RECOMMENDATIONS[number];
+  cover?: string;
   id: string;
   name: string;
   slug: string;
@@ -196,6 +197,7 @@ function readSoftware(input: unknown, index: number, errors: string[]): Software
   );
   const categoryId = readSlug(input.categoryId, `${label} 的分类`, errors);
   const icon = readIcon(input.icon, `${label} 的图标`, errors);
+  const cover = readIcon(input.cover, `${label} 的封面截图`, errors);
   const downloadUrl = readHttps(input.downloadUrl, `${label} 的下载地址`, errors);
   const homepage = readOptionalHttps(input.homepage, `${label} 的官网`, errors);
   const tags = input.tags ?? [];
@@ -214,6 +216,7 @@ function readSoftware(input: unknown, index: number, errors: string[]): Software
     description === null ||
     !categoryId ||
     !icon ||
+    cover === null ||
     !downloadUrl ||
     homepage === null ||
     sort === null ||
@@ -228,6 +231,7 @@ function readSoftware(input: unknown, index: number, errors: string[]): Software
     description,
     categoryId,
     icon,
+    ...(cover ? { cover } : {}),
     downloadUrl,
     homepage,
     ...(tags.length ? { tags } : {}),
