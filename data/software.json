@@ -1548,7 +1548,1530 @@
         "开源"
       ],
       "cover": "/covers/ollama.webp"
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "slug": "steam",
+      "description": "游戏下载、更新与社区。授权与费用：免费客户端，游戏另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/store.steampowered.com",
+      "downloadUrl": "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe",
+      "homepage": "https://store.steampowered.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 20,
+      "enabled": true,
+      "cover": "/covers/steam.webp"
+    },
+    {
+      "id": "epic-games",
+      "name": "Epic Games Launcher",
+      "slug": "epic-games",
+      "description": "Epic 游戏库、客户端下载与更新。授权与费用：免费客户端，游戏另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/store.epicgames.com",
+      "downloadUrl": "https://store.epicgames.com/zh-CN/download",
+      "homepage": "https://store.epicgames.com/zh-CN/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 30,
+      "enabled": true
+    },
+    {
+      "id": "xbox-pc",
+      "name": "Xbox 应用（PC）",
+      "slug": "xbox-pc",
+      "description": "安装 Xbox PC 游戏与管理 Game Pass 游戏库。授权与费用：免费客户端，游戏或订阅另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/xbox.com",
+      "downloadUrl": "https://apps.microsoft.com/detail/9mv0b5hzvk9z",
+      "homepage": "https://www.xbox.com/zh-CN/apps/xbox-app-for-pc",
+      "tags": [
+        "免费"
+      ],
+      "sort": 40,
+      "enabled": true
+    },
+    {
+      "id": "brave",
+      "name": "Brave",
+      "slug": "brave",
+      "description": "Chromium 浏览器，内置跟踪防护。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "browser",
+      "icon": "https://a.favicon.im/brave.com",
+      "downloadUrl": "https://github.com/brave/brave-browser/releases/latest",
+      "homepage": "https://brave.com/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 60,
+      "enabled": true,
+      "cover": "/covers/brave.webp"
+    },
+    {
+      "id": "pdf24-creator",
+      "name": "PDF24 Creator",
+      "slug": "pdf24-creator",
+      "description": "本地合并、拆分、压缩和转换 PDF。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/tools.pdf24.org",
+      "downloadUrl": "https://tools.pdf24.org/zh/creator",
+      "homepage": "https://tools.pdf24.org/zh/creator",
+      "tags": [
+        "免费"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/pdf24-creator.webp"
+    },
+    {
+      "id": "foxit-pdf-reader",
+      "name": "福昕 PDF 阅读器（Foxit PDF Reader）",
+      "slug": "foxit-pdf-reader",
+      "description": "阅读、标注和填写 PDF 表单。授权与费用：免费阅读器，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/foxit.com",
+      "downloadUrl": "https://www.foxit.com/pdf-reader/",
+      "homepage": "https://www.foxit.com/pdf-reader/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 100,
+      "enabled": true,
+      "cover": "/covers/foxit-pdf-reader.webp"
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "slug": "bitwarden",
+      "description": "跨平台密码库与浏览器自动填充。授权与费用：开源／免费与付费计划，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "security",
+      "icon": "https://a.favicon.im/bitwarden.com",
+      "downloadUrl": "https://bitwarden.com/help/getting-started-desktop/",
+      "homepage": "https://bitwarden.com/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 70,
+      "enabled": true,
+      "cover": "/covers/bitwarden.webp"
+    },
+    {
+      "id": "keepassxc",
+      "name": "KeePassXC",
+      "slug": "keepassxc",
+      "description": "本地密码库，适合离线管理。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "security",
+      "icon": "https://a.favicon.im/keepassxc.org",
+      "downloadUrl": "https://keepassxc.org/download/",
+      "homepage": "https://keepassxc.org/download/",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 80,
+      "enabled": true,
+      "cover": "/covers/keepassxc.webp"
+    },
+    {
+      "id": "quark-pan",
+      "name": "夸克网盘",
+      "slug": "quark-pan",
+      "description": "国内网盘，文件同步、分享和备份。授权与费用：免费基础／会员，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/pan.quark.cn",
+      "downloadUrl": "https://pan.quark.cn/",
+      "homepage": "https://pan.quark.cn/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 50,
+      "enabled": true,
+      "cover": "/covers/quark-pan.webp"
+    },
+    {
+      "id": "weiyun",
+      "name": "腾讯微云",
+      "slug": "weiyun",
+      "description": "国内网盘，文件备份与分享。授权与费用：免费基础／会员，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/weiyun.com",
+      "downloadUrl": "https://www.weiyun.com/download.html",
+      "homepage": "https://www.weiyun.com/download.html",
+      "tags": [
+        "免费"
+      ],
+      "sort": 60,
+      "enabled": true,
+      "cover": "/covers/weiyun.webp"
+    },
+    {
+      "id": "jianguoyun",
+      "name": "坚果云",
+      "slug": "jianguoyun",
+      "description": "跨设备同步本地工作文件夹。授权与费用：免费基础／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/jianguoyun.com",
+      "downloadUrl": "https://www.jianguoyun.com/s/downloads",
+      "homepage": "https://www.jianguoyun.com/s/downloads",
+      "tags": [
+        "免费"
+      ],
+      "sort": 70,
+      "enabled": true,
+      "cover": "/covers/jianguoyun.webp"
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive for desktop",
+      "slug": "google-drive",
+      "description": "Google 云端硬盘的 Windows 同步客户端。授权与费用：免费基础／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/workspace.google.com",
+      "downloadUrl": "https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe",
+      "homepage": "https://workspace.google.com/products/drive/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 80,
+      "enabled": true,
+      "cover": "/covers/google-drive.webp"
+    },
+    {
+      "id": "microsoft-teams",
+      "name": "Microsoft Teams",
+      "slug": "microsoft-teams",
+      "description": "会议、团队聊天与 Microsoft 365 协作。授权与费用：免费与付费计划，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/microsoft.com",
+      "downloadUrl": "https://www.microsoft.com/zh-cn/microsoft-teams/download-app",
+      "homepage": "https://www.microsoft.com/zh-cn/microsoft-teams/download-app",
+      "tags": [
+        "免费"
+      ],
+      "sort": 120,
+      "enabled": true,
+      "cover": "/covers/microsoft-teams.webp"
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom Workplace",
+      "slug": "zoom",
+      "description": "视频会议、屏幕共享与协作。授权与费用：免费基础／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/zoom.us",
+      "downloadUrl": "https://zoom.us/download",
+      "homepage": "https://zoom.us/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 130,
+      "enabled": true,
+      "cover": "/covers/zoom.webp"
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "slug": "discord",
+      "description": "社群聊天、语音与屏幕共享。授权与费用：免费基础／订阅，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/discord.com",
+      "downloadUrl": "https://apps.microsoft.com/detail/xpdc2rh70k22mn",
+      "homepage": "https://discord.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 140,
+      "enabled": true,
+      "cover": "/covers/discord.webp"
+    },
+    {
+      "id": "winrar",
+      "name": "WinRAR",
+      "slug": "winrar",
+      "description": "RAR 和 ZIP 压缩与解压。授权与费用：试用后付费授权，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "archive",
+      "icon": "https://a.favicon.im/rarlab.com",
+      "downloadUrl": "https://www.rarlab.com/download.htm",
+      "homepage": "https://www.rarlab.com/download.htm",
+      "tags": [
+        "付费"
+      ],
+      "sort": 110,
+      "enabled": true,
+      "cover": "/covers/winrar.webp"
+    },
+    {
+      "id": "bandizip",
+      "name": "Bandizip（班迪压缩）",
+      "slug": "bandizip",
+      "description": "多格式解压，支持分卷与预览。授权与费用：免费版含广告／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "archive",
+      "icon": "https://a.favicon.im/bandisoft.com",
+      "downloadUrl": "https://www.bandisoft.com/bandizip/",
+      "homepage": "https://www.bandisoft.com/bandizip/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 120,
+      "enabled": true,
+      "cover": "/covers/bandizip.webp"
+    },
+    {
+      "id": "paint-net",
+      "name": "Paint.NET",
+      "slug": "paint-net",
+      "description": "Windows 轻量修图，支持图层和插件。授权与费用：官网下载免费／商店版付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/getpaint.net",
+      "downloadUrl": "https://github.com/paintdotnet/release/releases/latest",
+      "homepage": "https://www.getpaint.net/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 40,
+      "enabled": true,
+      "cover": "/covers/paint-net.webp"
+    },
+    {
+      "id": "irfanview",
+      "name": "IrfanView",
+      "slug": "irfanview",
+      "description": "快速看图、格式转换与批量处理。授权与费用：个人非商业使用免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/irfanview.com",
+      "downloadUrl": "https://www.irfanview.com/main_download_engl.htm",
+      "homepage": "https://www.irfanview.com/main_download_engl.htm",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 50,
+      "enabled": true,
+      "cover": "/covers/irfanview.webp"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "slug": "blender",
+      "description": "3D 建模、动画与渲染。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/blender.org",
+      "downloadUrl": "https://apps.microsoft.com/detail/9pp3c07gtvrh",
+      "homepage": "https://www.blender.org/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 60,
+      "enabled": true
+    },
+    {
+      "id": "adobe-photoshop",
+      "name": "Adobe Photoshop",
+      "slug": "adobe-photoshop",
+      "description": "商业修图、图像合成与设计。授权与费用：付费订阅，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/adobe.com",
+      "downloadUrl": "https://www.adobe.com/products/photoshop.html",
+      "homepage": "https://www.adobe.com/products/photoshop.html",
+      "tags": [
+        "付费"
+      ],
+      "sort": 70,
+      "enabled": true
+    },
+    {
+      "id": "jianying-pro",
+      "name": "剪映专业版",
+      "slug": "jianying-pro",
+      "description": "中文视频剪辑、字幕与模板。授权与费用：免费基础／会员，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/capcut.cn",
+      "downloadUrl": "https://www.capcut.cn/",
+      "homepage": "https://www.capcut.cn/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 150,
+      "enabled": true,
+      "cover": "/covers/jianying-pro.webp"
+    },
+    {
+      "id": "foobar2000",
+      "name": "foobar2000",
+      "slug": "foobar2000",
+      "description": "轻量本地音乐播放器，支持组件扩展。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/foobar2000.org",
+      "downloadUrl": "https://www.foobar2000.org/download",
+      "homepage": "https://www.foobar2000.org/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 160,
+      "enabled": true,
+      "cover": "/covers/foobar2000.webp"
+    },
+    {
+      "id": "autohotkey",
+      "name": "AutoHotkey v2",
+      "slug": "autohotkey",
+      "description": "键盘快捷键、文本扩展与桌面自动化。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/autohotkey.com",
+      "downloadUrl": "https://github.com/AutoHotkey/AutoHotkey/releases/latest",
+      "homepage": "https://www.autohotkey.com/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 180,
+      "enabled": true,
+      "cover": "/covers/autohotkey.webp"
+    },
+    {
+      "id": "ditto",
+      "name": "Ditto",
+      "slug": "ditto",
+      "description": "跨窗口检索和粘贴剪贴板历史。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/ditto-cp.sourceforge.io",
+      "downloadUrl": "https://github.com/sabrogden/Ditto/releases/latest",
+      "homepage": "https://ditto-cp.sourceforge.io/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 190,
+      "enabled": true,
+      "cover": "/covers/ditto.webp"
+    },
+    {
+      "id": "cpu-z",
+      "name": "CPU-Z",
+      "slug": "cpu-z",
+      "description": "快速查看 CPU、主板、内存与频率。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/cpuid.com",
+      "downloadUrl": "https://www.cpuid.com/softwares/cpu-z.html",
+      "homepage": "https://www.cpuid.com/softwares/cpu-z.html",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 200,
+      "enabled": true,
+      "cover": "/covers/cpu-z.webp"
+    },
+    {
+      "id": "crystaldiskmark",
+      "name": "CrystalDiskMark",
+      "slug": "crystaldiskmark",
+      "description": "测试 SSD、硬盘和移动存储的读写速度。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/crystalmark.info",
+      "downloadUrl": "https://crystalmark.info/en/software/crystaldiskmark/",
+      "homepage": "https://crystalmark.info/en/software/crystaldiskmark/",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 210,
+      "enabled": true,
+      "cover": "/covers/crystaldiskmark.webp"
+    },
+    {
+      "id": "teamviewer",
+      "name": "TeamViewer",
+      "slug": "teamviewer",
+      "description": "跨平台远程控制和远程支持。授权与费用：个人免费／商用付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/teamviewer.com",
+      "downloadUrl": "https://www.teamviewer.com/en/download/windows/",
+      "homepage": "https://www.teamviewer.com/en/download/windows/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 220,
+      "enabled": true,
+      "cover": "/covers/teamviewer.webp"
+    },
+    {
+      "id": "visual-studio-community",
+      "name": "Visual Studio Community",
+      "slug": "visual-studio-community",
+      "description": "适用于 .NET 和 C++ 的完整 Windows IDE。授权与费用：免费，适用许可条件，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/visualstudio.microsoft.com",
+      "downloadUrl": "https://learn.microsoft.com/zh-cn/visualstudio/install/install-visual-studio",
+      "homepage": "https://visualstudio.microsoft.com/zh-hans/vs/community/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/visual-studio-community.webp"
+    },
+    {
+      "id": "winscp",
+      "name": "WinSCP",
+      "slug": "winscp",
+      "description": "SFTP／SCP 文件传输和远程目录同步。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/winscp.net",
+      "downloadUrl": "https://winscp.net/eng/download.php",
+      "homepage": "https://winscp.net/eng/download.php",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 100,
+      "enabled": true,
+      "cover": "/covers/winscp.webp"
+    },
+    {
+      "id": "winmerge",
+      "name": "WinMerge",
+      "slug": "winmerge",
+      "description": "文件与目录的差异比对、合并。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/winmerge.org",
+      "downloadUrl": "https://winmerge.org/downloads/",
+      "homepage": "https://winmerge.org/downloads/",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 110,
+      "enabled": true,
+      "cover": "/covers/winmerge.webp"
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "slug": "vivaldi",
+      "description": "支持标签堆叠、侧栏和深度界面定制。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "browser",
+      "icon": "https://a.favicon.im/vivaldi.com",
+      "downloadUrl": "https://vivaldi.com/download/",
+      "homepage": "https://vivaldi.com/download/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 70,
+      "enabled": true,
+      "cover": "/covers/vivaldi.webp"
+    },
+    {
+      "id": "drawio-desktop",
+      "name": "draw.io Desktop（diagrams.net）",
+      "slug": "drawio-desktop",
+      "description": "离线绘制流程图、架构图和示意图。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/drawio.com",
+      "downloadUrl": "https://github.com/jgraph/drawio-desktop/releases/latest",
+      "homepage": "https://www.drawio.com/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 110,
+      "enabled": true,
+      "cover": "/covers/drawio-desktop.webp"
+    },
+    {
+      "id": "onlyoffice",
+      "name": "ONLYOFFICE Desktop Editors",
+      "slug": "onlyoffice",
+      "description": "本地编辑常见 Office 文档、表格和幻灯片。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/onlyoffice.com",
+      "downloadUrl": "https://www.onlyoffice.com/download-desktop",
+      "homepage": "https://www.onlyoffice.com/download-desktop",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 120,
+      "enabled": true,
+      "cover": "/covers/onlyoffice.webp"
+    },
+    {
+      "id": "pdf-xchange-editor",
+      "name": "PDF-XChange Editor",
+      "slug": "pdf-xchange-editor",
+      "description": "PDF 注释、编辑和 OCR。授权与费用：免费基础／高级功能付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/pdf-xchange.com",
+      "downloadUrl": "https://www.pdf-xchange.com/product/pdf-xchange-editor",
+      "homepage": "https://www.pdf-xchange.com/product/pdf-xchange-editor",
+      "tags": [
+        "免费"
+      ],
+      "sort": 130,
+      "enabled": true,
+      "cover": "/covers/pdf-xchange-editor.webp"
+    },
+    {
+      "id": "zotero",
+      "name": "Zotero",
+      "slug": "zotero",
+      "description": "文献管理、PDF 批注与引用。授权与费用：开源／云端存储可付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/zotero.org",
+      "downloadUrl": "https://www.zotero.org/download/",
+      "homepage": "https://www.zotero.org/download/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 140,
+      "enabled": true,
+      "cover": "/covers/zotero.webp"
+    },
+    {
+      "id": "calibre",
+      "name": "Calibre",
+      "slug": "calibre",
+      "description": "电子书管理、转换与阅读。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/calibre-ebook.com",
+      "downloadUrl": "https://calibre-ebook.com/download_windows",
+      "homepage": "https://calibre-ebook.com/download_windows",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 150,
+      "enabled": true,
+      "cover": "/covers/calibre.webp"
+    },
+    {
+      "id": "tencent-docs",
+      "name": "腾讯文档",
+      "slug": "tencent-docs",
+      "description": "在线文档、表格与实时协作的桌面入口。授权与费用：免费基础／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/docs.qq.com",
+      "downloadUrl": "https://docs.qq.com/desktop/",
+      "homepage": "https://docs.qq.com/desktop/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 160,
+      "enabled": true,
+      "cover": "/covers/tencent-docs.webp"
+    },
+    {
+      "id": "youdao-fanyi",
+      "name": "有道翻译",
+      "slug": "youdao-fanyi",
+      "description": "桌面查词、翻译与文档翻译。授权与费用：免费基础／会员，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/fanyi.youdao.com",
+      "downloadUrl": "https://fanyi.youdao.com/download-multi/",
+      "homepage": "https://fanyi.youdao.com/download-multi/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 170,
+      "enabled": true,
+      "cover": "/covers/youdao-fanyi.webp"
+    },
+    {
+      "id": "1password",
+      "name": "1Password",
+      "slug": "1password",
+      "description": "密码管理、家庭及团队密码共享。授权与费用：付费订阅，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "security",
+      "icon": "https://a.favicon.im/1password.com",
+      "downloadUrl": "https://1password.com/downloads/windows",
+      "homepage": "https://1password.com/downloads/windows",
+      "tags": [
+        "付费"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/1password.webp"
+    },
+    {
+      "id": "malwarebytes",
+      "name": "Malwarebytes",
+      "slug": "malwarebytes",
+      "description": "恶意软件扫描与清除。授权与费用：免费扫描／实时防护付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "security",
+      "icon": "https://a.favicon.im/malwarebytes.com",
+      "downloadUrl": "https://www.malwarebytes.com/mwb-download",
+      "homepage": "https://www.malwarebytes.com/mwb-download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 100,
+      "enabled": true,
+      "cover": "/covers/malwarebytes.webp"
+    },
+    {
+      "id": "revo-uninstaller",
+      "name": "Revo Uninstaller",
+      "slug": "revo-uninstaller",
+      "description": "程序卸载和残留清理。授权与费用：免费版／专业版付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "security",
+      "icon": "https://a.favicon.im/revouninstaller.com",
+      "downloadUrl": "https://www.revouninstaller.com/revo-uninstaller-free-download/",
+      "homepage": "https://www.revouninstaller.com/revo-uninstaller-free-download/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 110,
+      "enabled": true,
+      "cover": "/covers/revo-uninstaller.webp"
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "slug": "dropbox",
+      "description": "跨设备文件同步与共享。授权与费用：免费基础／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/dropbox.com",
+      "downloadUrl": "https://www.dropbox.com/install",
+      "homepage": "https://www.dropbox.com/install",
+      "tags": [
+        "免费"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/dropbox.webp"
+    },
+    {
+      "id": "123pan",
+      "name": "123 云盘",
+      "slug": "123pan",
+      "description": "国内网盘，文件存储与分享。授权与费用：免费基础／会员，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/123pan.com",
+      "downloadUrl": "https://www.123pan.com/",
+      "homepage": "https://www.123pan.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 100,
+      "enabled": true
+    },
+    {
+      "id": "cloud189",
+      "name": "天翼云盘",
+      "slug": "cloud189",
+      "description": "中国电信网盘，提供文件备份与分享。授权与费用：免费基础／会员，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "cloud",
+      "icon": "https://a.favicon.im/cloud.189.cn",
+      "downloadUrl": "https://cloud.189.cn/",
+      "homepage": "https://cloud.189.cn/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 110,
+      "enabled": true
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "slug": "whatsapp",
+      "description": "跨平台消息、语音与视频通话。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/whatsapp.com",
+      "downloadUrl": "https://apps.microsoft.com/detail/9nksqgp7f2nh",
+      "homepage": "https://www.whatsapp.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 150,
+      "enabled": true,
+      "cover": "/covers/whatsapp.webp"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "slug": "slack",
+      "description": "团队消息、频道和工作流协作。授权与费用：免费基础／订阅，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/slack.com",
+      "downloadUrl": "https://slack.com/downloads/windows",
+      "homepage": "https://slack.com/downloads/windows",
+      "tags": [
+        "免费"
+      ],
+      "sort": 160,
+      "enabled": true,
+      "cover": "/covers/slack.webp"
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "slug": "signal",
+      "description": "桌面消息与通话，需要关联手机端。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/signal.org",
+      "downloadUrl": "https://github.com/signalapp/Signal-Desktop/releases/latest",
+      "homepage": "https://signal.org/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 170,
+      "enabled": true,
+      "cover": "/covers/signal.webp"
+    },
+    {
+      "id": "shouxin-ime",
+      "name": "手心输入法",
+      "slug": "shouxin-ime",
+      "description": "中文拼音输入和自定义词库。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "chat",
+      "icon": "https://a.favicon.im/xinshuru.com",
+      "downloadUrl": "https://www.xinshuru.com/",
+      "homepage": "https://www.xinshuru.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 180,
+      "enabled": true,
+      "cover": "/covers/shouxin-ime.webp"
+    },
+    {
+      "id": "peazip",
+      "name": "PeaZip",
+      "slug": "peazip",
+      "description": "开源归档管理，支持多种压缩格式。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "archive",
+      "icon": "https://a.favicon.im/peazip.github.io",
+      "downloadUrl": "https://peazip.github.io/peazip-64bit.html",
+      "homepage": "https://peazip.github.io/peazip-64bit.html",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 130,
+      "enabled": true,
+      "cover": "/covers/peazip.webp"
+    },
+    {
+      "id": "idm",
+      "name": "Internet Download Manager（IDM）",
+      "slug": "idm",
+      "description": "浏览器下载接管与分段下载。授权与费用：试用／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "archive",
+      "icon": "https://a.favicon.im/internetdownloadmanager.com",
+      "downloadUrl": "https://www.internetdownloadmanager.com/download.html",
+      "homepage": "https://www.internetdownloadmanager.com/download.html",
+      "tags": [
+        "付费"
+      ],
+      "sort": 140,
+      "enabled": true,
+      "cover": "/covers/idm.webp"
+    },
+    {
+      "id": "xnview-mp",
+      "name": "XnView MP",
+      "slug": "xnview-mp",
+      "description": "看图、图片分类和批量转换。授权与费用：个人等用途免费／商用付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/xnview.com",
+      "downloadUrl": "https://www.xnview.com/en/xnviewmp/",
+      "homepage": "https://www.xnview.com/en/xnviewmp/",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 80,
+      "enabled": true,
+      "cover": "/covers/xnview-mp.webp"
+    },
+    {
+      "id": "faststone-viewer",
+      "name": "FastStone Image Viewer",
+      "slug": "faststone-viewer",
+      "description": "看图、比对、简单修图和批量改名。授权与费用：个人及教育用途免费／商用付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/faststone.org",
+      "downloadUrl": "https://www.faststone.org/FSViewerDetail.htm",
+      "homepage": "https://www.faststone.org/FSViewerDetail.htm",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/faststone-viewer.webp"
+    },
+    {
+      "id": "imageglass",
+      "name": "ImageGlass",
+      "slug": "imageglass",
+      "description": "轻量看图，支持常见及新型图片格式。授权与费用：开源／商店版可付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "design",
+      "icon": "https://a.favicon.im/imageglass.org",
+      "downloadUrl": "https://github.com/d2phap/ImageGlass/releases/latest",
+      "homepage": "https://imageglass.org/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 100,
+      "enabled": true,
+      "cover": "/covers/imageglass.webp"
+    },
+    {
+      "id": "shotcut",
+      "name": "Shotcut",
+      "slug": "shotcut",
+      "description": "开源非线性视频剪辑。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/shotcut.org",
+      "downloadUrl": "https://shotcut.org/download/",
+      "homepage": "https://shotcut.org/download/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 170,
+      "enabled": true,
+      "cover": "/covers/shotcut.webp"
+    },
+    {
+      "id": "davinci-resolve",
+      "name": "DaVinci Resolve（达芬奇）",
+      "slug": "davinci-resolve",
+      "description": "视频剪辑、专业调色与音频后期。授权与费用：免费版／Studio 付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/blackmagicdesign.com",
+      "downloadUrl": "https://www.blackmagicdesign.com/cn/products/davinciresolve",
+      "homepage": "https://www.blackmagicdesign.com/cn/products/davinciresolve",
+      "tags": [
+        "免费"
+      ],
+      "sort": 180,
+      "enabled": true,
+      "cover": "/covers/davinci-resolve.webp"
+    },
+    {
+      "id": "aimp",
+      "name": "AIMP",
+      "slug": "aimp",
+      "description": "本地音乐播放、媒体库和播放列表。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/aimp.ru",
+      "downloadUrl": "https://aimp.ru/?do=download&os=windows",
+      "homepage": "https://aimp.ru/?do=download&os=windows",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 190,
+      "enabled": true,
+      "cover": "/covers/aimp.webp"
+    },
+    {
+      "id": "mpv",
+      "name": "mpv",
+      "slug": "mpv",
+      "description": "轻量开源播放器，支持脚本扩展。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/mpv.io",
+      "downloadUrl": "https://mpv.io/installation/",
+      "homepage": "https://mpv.io/installation/",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 200,
+      "enabled": true,
+      "cover": "/covers/mpv.webp"
+    },
+    {
+      "id": "gog-galaxy",
+      "name": "GOG Galaxy",
+      "slug": "gog-galaxy",
+      "description": "管理 GOG 游戏库及部分第三方平台游戏。授权与费用：免费客户端，游戏另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/gog.com",
+      "downloadUrl": "https://www.gog.com/galaxy",
+      "homepage": "https://www.gog.com/galaxy",
+      "tags": [
+        "免费"
+      ],
+      "sort": 50,
+      "enabled": true,
+      "cover": "/covers/gog-galaxy.webp"
+    },
+    {
+      "id": "battlenet",
+      "name": "Battle.net（战网）",
+      "slug": "battlenet",
+      "description": "暴雪游戏的安装、更新和启动。授权与费用：免费客户端，游戏另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/download.battle.net",
+      "downloadUrl": "https://download.battle.net/zh-cn/desktop",
+      "homepage": "https://download.battle.net/zh-cn/desktop",
+      "tags": [
+        "免费"
+      ],
+      "sort": 60,
+      "enabled": true,
+      "cover": "/covers/battlenet.webp"
+    },
+    {
+      "id": "playnite",
+      "name": "Playnite",
+      "slug": "playnite",
+      "description": "将多个平台和本地游戏合并到一个库。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/playnite.link",
+      "downloadUrl": "https://playnite.link/",
+      "homepage": "https://playnite.link/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 70,
+      "enabled": true,
+      "cover": "/covers/playnite.webp"
+    },
+    {
+      "id": "ea-app",
+      "name": "EA app",
+      "slug": "ea-app",
+      "description": "EA 游戏的下载、更新与启动。授权与费用：免费客户端，游戏另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/ea.com",
+      "downloadUrl": "https://www.ea.com/ea-app",
+      "homepage": "https://www.ea.com/ea-app",
+      "tags": [
+        "免费"
+      ],
+      "sort": 80,
+      "enabled": true
+    },
+    {
+      "id": "ubisoft-connect",
+      "name": "Ubisoft Connect",
+      "slug": "ubisoft-connect",
+      "description": "育碧游戏库、游戏更新与账号管理。授权与费用：免费客户端，游戏另计，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "games",
+      "icon": "https://a.favicon.im/ubisoft.com",
+      "downloadUrl": "https://www.ubisoft.com/en-us/ubisoft-connect",
+      "homepage": "https://www.ubisoft.com/en-us/ubisoft-connect",
+      "tags": [
+        "免费"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/ubisoft-connect.webp"
+    },
+    {
+      "id": "anydesk",
+      "name": "AnyDesk",
+      "slug": "anydesk",
+      "description": "远程桌面与远程协助。授权与费用：个人免费／商用付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/anydesk.com.cn",
+      "downloadUrl": "https://anydesk.com.cn/zhs/downloads/windows",
+      "homepage": "https://anydesk.com.cn/zhs/downloads/windows",
+      "tags": [
+        "免费"
+      ],
+      "sort": 230,
+      "enabled": true,
+      "cover": "/covers/anydesk.webp"
+    },
+    {
+      "id": "sunlogin",
+      "name": "向日葵远程控制",
+      "slug": "sunlogin",
+      "description": "国内远程控制、远程协助和文件传输。授权与费用：免费基础／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/sunlogin.oray.com",
+      "downloadUrl": "https://sunlogin.oray.com/download",
+      "homepage": "https://sunlogin.oray.com/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 240,
+      "enabled": true,
+      "cover": "/covers/sunlogin.webp"
+    },
+    {
+      "id": "treesize-free",
+      "name": "TreeSize Free",
+      "slug": "treesize-free",
+      "description": "按文件夹统计磁盘空间占用。授权与费用：免费版，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/jam-software.com",
+      "downloadUrl": "https://www.jam-software.com/treesize_free",
+      "homepage": "https://www.jam-software.com/treesize_free",
+      "tags": [
+        "免费"
+      ],
+      "sort": 250,
+      "enabled": true,
+      "cover": "/covers/treesize-free.webp"
+    },
+    {
+      "id": "wiztree",
+      "name": "WizTree",
+      "slug": "wiztree",
+      "description": "快速定位大文件及磁盘空间占用。授权与费用：个人免费／商用付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/diskanalyzer.com",
+      "downloadUrl": "https://diskanalyzer.com/download",
+      "homepage": "https://diskanalyzer.com/download",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 260,
+      "enabled": true,
+      "cover": "/covers/wiztree.webp"
+    },
+    {
+      "id": "teracopy",
+      "name": "TeraCopy",
+      "slug": "teracopy",
+      "description": "大型文件复制、暂停续传与复制校验。授权与费用：免费基础／Pro 付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/codesector.com",
+      "downloadUrl": "https://www.codesector.com/teracopy",
+      "homepage": "https://www.codesector.com/teracopy",
+      "tags": [
+        "免费"
+      ],
+      "sort": 270,
+      "enabled": true,
+      "cover": "/covers/teracopy.webp"
+    },
+    {
+      "id": "freefilesync",
+      "name": "FreeFileSync",
+      "slug": "freefilesync",
+      "description": "比较与同步文件夹，适合本地或外盘备份。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/freefilesync.org",
+      "downloadUrl": "https://freefilesync.org/download.php",
+      "homepage": "https://freefilesync.org/download.php",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 280,
+      "enabled": true,
+      "cover": "/covers/freefilesync.webp"
+    },
+    {
+      "id": "sysinternals-suite",
+      "name": "Microsoft Sysinternals Suite",
+      "slug": "sysinternals-suite",
+      "description": "进程排查、启动项分析和系统诊断工具集。授权与费用：免费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/learn.microsoft.com",
+      "downloadUrl": "https://learn.microsoft.com/zh-cn/sysinternals/downloads/sysinternals-suite",
+      "homepage": "https://learn.microsoft.com/zh-cn/sysinternals/downloads/sysinternals-suite",
+      "tags": [
+        "免费",
+        "便携版"
+      ],
+      "sort": 290,
+      "enabled": true,
+      "cover": "/covers/sysinternals-suite.webp"
+    },
+    {
+      "id": "virtualbox",
+      "name": "VirtualBox",
+      "slug": "virtualbox",
+      "description": "在 Windows 上运行虚拟机。授权与费用：开源主体／扩展包另有许可，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/virtualbox.org",
+      "downloadUrl": "https://www.virtualbox.org/wiki/Downloads",
+      "homepage": "https://www.virtualbox.org/wiki/Downloads",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 300,
+      "enabled": true,
+      "cover": "/covers/virtualbox.webp"
+    },
+    {
+      "id": "aida64-extreme",
+      "name": "AIDA64 Extreme",
+      "slug": "aida64-extreme",
+      "description": "硬件信息、稳定性测试与传感器监控。授权与费用：试用／付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/aida64.com",
+      "downloadUrl": "https://www.aida64.com/downloads",
+      "homepage": "https://www.aida64.com/downloads",
+      "tags": [
+        "付费"
+      ],
+      "sort": 310,
+      "enabled": true,
+      "cover": "/covers/aida64-extreme.webp"
+    },
+    {
+      "id": "greenshot",
+      "name": "Greenshot",
+      "slug": "greenshot",
+      "description": "截图与快速标注。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/getgreenshot.org",
+      "downloadUrl": "https://getgreenshot.org/downloads/",
+      "homepage": "https://getgreenshot.org/downloads/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 320,
+      "enabled": true,
+      "cover": "/covers/greenshot.webp"
+    },
+    {
+      "id": "power-automate-desktop",
+      "name": "Power Automate for desktop",
+      "slug": "power-automate-desktop",
+      "description": "低代码桌面自动化与流程录制。授权与费用：免费基础／高级功能付费，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/learn.microsoft.com",
+      "downloadUrl": "https://learn.microsoft.com/zh-cn/power-automate/desktop-flows/install",
+      "homepage": "https://learn.microsoft.com/zh-cn/power-automate/desktop-flows/install",
+      "tags": [
+        "免费"
+      ],
+      "sort": 330,
+      "enabled": true,
+      "cover": "/covers/power-automate-desktop.webp"
+    },
+    {
+      "id": "wireshark",
+      "name": "Wireshark",
+      "slug": "wireshark",
+      "description": "查看网络数据包，诊断连接与协议问题。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/wireshark.org",
+      "downloadUrl": "https://www.wireshark.org/download.html",
+      "homepage": "https://www.wireshark.org/download.html",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 340,
+      "enabled": true,
+      "cover": "/covers/wireshark.webp"
+    },
+    {
+      "id": "filezilla",
+      "name": "FileZilla Client",
+      "slug": "filezilla",
+      "description": "通过 FTP、FTPS 或 SFTP 传输文件。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/filezilla-project.org",
+      "downloadUrl": "https://filezilla-project.org/",
+      "homepage": "https://filezilla-project.org/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 120,
+      "enabled": true
+    },
+    {
+      "id": "putty",
+      "name": "PuTTY",
+      "slug": "putty",
+      "description": "SSH 终端及配套远程连接工具。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/chiark.greenend.org.uk",
+      "downloadUrl": "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html",
+      "homepage": "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 130,
+      "enabled": true,
+      "cover": "/covers/putty.webp"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "slug": "cursor",
+      "description": "集成 AI 编辑与代码补全的编辑器。授权与费用：免费基础／订阅，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/cursor.com",
+      "downloadUrl": "https://cursor.com/download",
+      "homepage": "https://cursor.com/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 140,
+      "enabled": true,
+      "cover": "/covers/cursor.webp"
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "slug": "postman",
+      "description": "API 请求调试、集合管理与协作。授权与费用：免费基础／订阅，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/postman.com",
+      "downloadUrl": "https://www.postman.com/downloads/",
+      "homepage": "https://www.postman.com/downloads/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 150,
+      "enabled": true,
+      "cover": "/covers/postman.webp"
+    },
+    {
+      "id": "dbeaver",
+      "name": "DBeaver Community",
+      "slug": "dbeaver",
+      "description": "通用数据库客户端与 SQL 编辑器。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/dbeaver.io",
+      "downloadUrl": "https://dbeaver.io/download/",
+      "homepage": "https://dbeaver.io/download/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 160,
+      "enabled": true,
+      "cover": "/covers/dbeaver.webp"
+    },
+    {
+      "id": "jetbrains-toolbox",
+      "name": "JetBrains Toolbox App",
+      "slug": "jetbrains-toolbox",
+      "description": "安装和更新 JetBrains 系列 IDE。授权与费用：管理器免费，IDE 许可各异，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/jetbrains.com",
+      "downloadUrl": "https://www.jetbrains.com/toolbox-app/",
+      "homepage": "https://www.jetbrains.com/toolbox-app/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 170,
+      "enabled": true,
+      "cover": "/covers/jetbrains-toolbox.webp"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "slug": "ffmpeg",
+      "description": "命令行影音转码、封装与处理。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "dev",
+      "icon": "https://a.favicon.im/ffmpeg.org",
+      "downloadUrl": "https://ffmpeg.org/download.html#build-windows",
+      "homepage": "https://ffmpeg.org/download.html#build-windows",
+      "tags": [
+        "开源",
+        "免费",
+        "便携版"
+      ],
+      "sort": 180,
+      "enabled": true,
+      "cover": "/covers/ffmpeg.webp"
+    },
+    {
+      "id": "eclipse-temurin",
+      "name": "Eclipse Temurin（OpenJDK）",
+      "slug": "eclipse-temurin",
+      "description": "为 Java 应用及开发环境提供 JRE 或 JDK。授权与费用：免费／开源，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "system",
+      "icon": "https://a.favicon.im/adoptium.net",
+      "downloadUrl": "https://adoptium.net/temurin/releases/",
+      "homepage": "https://adoptium.net/temurin/releases/",
+      "tags": [
+        "开源",
+        "免费"
+      ],
+      "sort": 70,
+      "enabled": true,
+      "cover": "/covers/eclipse-temurin.webp"
+    },
+    {
+      "id": "webview2-runtime",
+      "name": "Microsoft Edge WebView2 Runtime",
+      "slug": "webview2-runtime",
+      "description": "供依赖 Edge 内核嵌入网页的程序使用。授权与费用：免费运行组件，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "system",
+      "icon": "https://a.favicon.im/developer.microsoft.com",
+      "downloadUrl": "https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
+      "homepage": "https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 80,
+      "enabled": true,
+      "cover": "/covers/webview2-runtime.webp"
+    },
+    {
+      "id": "chatgpt-desktop",
+      "name": "ChatGPT 桌面版",
+      "slug": "chatgpt-desktop",
+      "description": "OpenAI 官方桌面客户端，提供会话入口。授权与费用：免费与付费计划，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/chatgpt.com",
+      "downloadUrl": "https://help.openai.com/en/articles/9982051-using-the-chatgpt-windows-app",
+      "homepage": "https://chatgpt.com/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 40,
+      "enabled": true
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude 桌面版",
+      "slug": "claude-desktop",
+      "description": "Anthropic 官方桌面客户端。授权与费用：免费与付费计划，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/claude.com",
+      "downloadUrl": "https://claude.com/download",
+      "homepage": "https://claude.com/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 50,
+      "enabled": true,
+      "cover": "/covers/claude-desktop.webp"
+    },
+    {
+      "id": "tencent-yuanbao",
+      "name": "腾讯元宝",
+      "slug": "tencent-yuanbao",
+      "description": "中文聊天、文档分析与搜索助手。授权与费用：免费基础，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/yuanbao.tencent.com",
+      "downloadUrl": "https://yuanbao.tencent.com/download",
+      "homepage": "https://yuanbao.tencent.com/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 60,
+      "enabled": true,
+      "cover": "/covers/tencent-yuanbao.webp"
+    },
+    {
+      "id": "doubao",
+      "name": "豆包",
+      "slug": "doubao",
+      "description": "中文聊天、写作与文档助手。授权与费用：免费基础，直达官方发布源头获取 Windows 版本。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/doubao.com",
+      "downloadUrl": "https://www.doubao.com/download",
+      "homepage": "https://www.doubao.com/download",
+      "tags": [
+        "免费"
+      ],
+      "sort": 70,
+      "enabled": true,
+      "cover": "/covers/doubao.webp"
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "slug": "antigravity",
+      "description": "Google 推出的 AI-first 代码编辑器、桌面多 Agent 控制中心与 CLI 开发平台，支持智能补全、内联 Diff 审阅与多智能体协同。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/antigravity.google",
+      "downloadUrl": "https://antigravity.google/",
+      "homepage": "https://antigravity.google/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 80,
+      "enabled": true,
+      "cover": "/covers/antigravity.webp"
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "slug": "deepseek-harness",
+      "description": "DeepSeek 官方开源的 AI 编程与 Agent 驱动工具（dsh），提供命令行与 Web 工作台，支持自动化编码、工具调用与工作流编排。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/deepseek.com",
+      "downloadUrl": "https://github.com/deepseek-ai/deepseek-harness",
+      "homepage": "https://www.deepseek.com/harness/",
+      "tags": [
+        "免费",
+        "开源"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/deepseek-harness.webp"
+    },
+    {
+      "id": "trae",
+      "name": "TRAE",
+      "slug": "trae",
+      "description": "字节跳动推出的全链路 AI IDE（The Real AI Engineer），集成对话编程、代码补全与多步任务执行，支持 Windows 桌面端。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/trae.cn",
+      "downloadUrl": "https://www.trae.cn/",
+      "homepage": "https://www.trae.cn/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 110,
+      "enabled": true,
+      "cover": "/covers/trae.webp"
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "slug": "zcode",
+      "description": "智谱 AI 推出的新一代 Agentic 编程开发环境桌面客户端，深度适配 GLM 模型与长周期开发任务，支持多端远程协同与 BYOK。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/zcode.z.ai",
+      "downloadUrl": "https://zcode.z.ai/cn",
+      "homepage": "https://zcode.z.ai/cn",
+      "tags": [
+        "免费"
+      ],
+      "sort": 120,
+      "enabled": true,
+      "cover": "/covers/zcode.webp"
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "slug": "workbuddy",
+      "description": "腾讯推出的全场景 AI 办公智能体工作台，支持一句话自主拆解文档、数据分析、研究与编程任务并直接操作本地文件交付成果。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/workbuddy.cn",
+      "downloadUrl": "https://www.workbuddy.cn/",
+      "homepage": "https://www.workbuddy.cn/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 100,
+      "enabled": true,
+      "cover": "/covers/workbuddy.webp"
     }
   ],
-  "updatedAt": "2026-12-25T15:17:45.800Z"
+  "updatedAt": "2026-12-28T07:29:27.969Z"
 }
