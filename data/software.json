@@ -107,30 +107,17 @@
   ],
   "software": [
     {
-      "id": "windows-11",
-      "name": "Windows 11",
-      "slug": "windows-11",
-      "description": "微软 Windows 11 官方下载入口，可获取安装助手或创建安装介质，用于安装、重装或升级兼容电脑。下载前请核对硬件要求与版本信息。",
+      "id": "windows",
+      "name": "Windows",
+      "slug": "windows",
+      "description": "微软 Windows 官方镜像与安装介质下载中心，可获取 Windows 11 / Windows 10 安装助手、ISO 镜像或启动盘制作工具，用于新装、重装或升级系统。",
       "categoryId": "system",
       "icon": "https://a.favicon.im/microsoft.com",
-      "downloadUrl": "https://www.microsoft.com/zh-cn/software-download/windows11",
+      "downloadUrl": "https://www.microsoft.com/zh-cn/software-download/",
       "homepage": "https://www.microsoft.com/zh-cn/windows",
       "sort": 10,
       "enabled": true,
-      "cover": "/covers/windows-11.webp"
-    },
-    {
-      "id": "windows-10",
-      "name": "Windows 10",
-      "slug": "windows-10",
-      "description": "微软 Windows 10 官方下载入口，可获取安装介质或升级工具。安装前请确认设备兼容性，并留意微软公布的产品支持周期。",
-      "categoryId": "system",
-      "icon": "https://a.favicon.im/microsoft.com",
-      "downloadUrl": "https://www.microsoft.com/zh-cn/software-download/windows10",
-      "homepage": "https://www.microsoft.com/zh-cn/windows",
-      "sort": 20,
-      "enabled": true,
-      "cover": "/covers/windows-10.webp"
+      "cover": "/covers/windows.webp"
     },
     {
       "id": "vc-redist",
@@ -1189,6 +1176,23 @@
         "开源"
       ],
       "cover": "/covers/unigetui.webp"
+    },
+    {
+      "id": "ninite",
+      "name": "Ninite",
+      "slug": "ninite",
+      "description": "经典的 Windows 常用软件批量打包安装服务，勾选需要的软件即可生成静默自动安装包，自动跳过工具栏与捆绑项；可选软件范围以官网清单为准。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/ninite.com",
+      "downloadUrl": "https://ninite.com/",
+      "homepage": "https://ninite.com/",
+      "sort": 145,
+      "enabled": true,
+      "tags": [
+        "免费",
+        "装机必备"
+      ],
+      "cover": "/covers/ninite.webp"
     },
     {
       "id": "microsoft-store",
@@ -3071,7 +3075,136 @@
       "sort": 100,
       "enabled": true,
       "cover": "/covers/workbuddy.webp"
+    },
+    {
+      "id": "opera",
+      "name": "Opera",
+      "slug": "opera",
+      "description": "Opera 浏览器官方中文下载页，内置侧边栏快捷通讯、广告拦截、工作区与基础免费 VPN 功能；高级特性与隐私策略请以官网说明为准。",
+      "categoryId": "browser",
+      "icon": "https://a.favicon.im/opera.com",
+      "downloadUrl": "https://www.opera.com/zh-cn/download",
+      "homepage": "https://www.opera.com/zh-cn",
+      "tags": [
+        "免费"
+      ],
+      "sort": 80,
+      "enabled": true,
+      "cover": "/covers/opera.webp"
+    },
+    {
+      "id": "itunes",
+      "name": "iTunes",
+      "slug": "itunes",
+      "description": "Apple 官方 Windows 版 iTunes（Microsoft Store 发行），可用于管理播客、有声书与传统 iOS 设备同步备份；新版 Windows 也可配合 Apple Music 与 Apple Devices 使用。",
+      "categoryId": "media",
+      "icon": "https://a.favicon.im/apple.com",
+      "downloadUrl": "https://apps.microsoft.com/detail/9pb2mz1zmb1s",
+      "homepage": "https://www.apple.com/cn/itunes/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 210,
+      "enabled": true,
+      "cover": "/covers/itunes.webp"
+    },
+    {
+      "id": "windows-app",
+      "name": "Windows App",
+      "slug": "windows-app",
+      "description": "微软新一代统一远程桌面与云电脑客户端，支持连接 Windows 365、Azure Virtual Desktop、Microsoft Dev Box 与远程 PC，提供多显示器、设备重定向与账号切换能力。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/microsoft.com",
+      "downloadUrl": "https://apps.microsoft.com/detail/9n1f85v9t8bn",
+      "homepage": "https://learn.microsoft.com/zh-cn/windows-app/overview",
+      "tags": [
+        "免费"
+      ],
+      "sort": 350,
+      "enabled": true,
+      "cover": "/covers/windows-app.webp"
+    },
+    {
+      "id": "imgburn",
+      "name": "ImgBurn",
+      "slug": "imgburn",
+      "description": "经典轻量的 Windows 光盘镜像与刻录工具，支持 ISO/BIN/CUE/IMG 等多种镜像格式的创建、校验与写入。安装过程中请留意取消可选推荐组件。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/imgburn.com",
+      "downloadUrl": "https://www.imgburn.com/index.php?act=download",
+      "homepage": "https://www.imgburn.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 360,
+      "enabled": true,
+      "cover": "/covers/imgburn.webp"
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "slug": "tailscale",
+      "description": "基于 WireGuard 协议的零配置 Mesh VPN 组网工具，无需公网 IP 或复杂端口转发即可安全互联多台电脑、NAS 与服务器，个人免费套餐支持多设备与子网路由。",
+      "categoryId": "tools",
+      "icon": "https://a.favicon.im/tailscale.com",
+      "downloadUrl": "https://tailscale.com/download/windows",
+      "homepage": "https://tailscale.com/",
+      "tags": [
+        "免费",
+        "开源"
+      ],
+      "sort": 370,
+      "enabled": true,
+      "cover": "/covers/tailscale.webp"
+    },
+    {
+      "id": "evernote",
+      "name": "Evernote",
+      "slug": "evernote",
+      "description": "老牌跨平台云笔记与资料剪藏应用，支持富文本笔记、网页剪藏、PDF 标注、待办任务与多端同步；免费版设备数量与上传额度以官网规则为准。",
+      "categoryId": "office",
+      "icon": "https://a.favicon.im/evernote.com",
+      "downloadUrl": "https://evernote.com/download",
+      "homepage": "https://evernote.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 180,
+      "enabled": true,
+      "cover": "/covers/evernote.webp"
+    },
+    {
+      "id": "microsoft-copilot",
+      "name": "Microsoft Copilot",
+      "slug": "microsoft-copilot",
+      "description": "微软官方 Windows AI 助手桌面应用，支持快捷唤醒、自然语言问答、语音对话、图像理解与系统辅助协作，深度集成于 Windows 桌面工作流。",
+      "categoryId": "ai",
+      "icon": "https://a.favicon.im/copilot.microsoft.com",
+      "downloadUrl": "https://apps.microsoft.com/detail/9nht9rb2f4hd",
+      "homepage": "https://copilot.microsoft.com/",
+      "tags": [
+        "免费"
+      ],
+      "sort": 130,
+      "enabled": true,
+      "cover": "/covers/microsoft-copilot.webp"
+    },
+    {
+      "id": "vsto-runtime",
+      "name": "VSTO Runtime",
+      "slug": "vsto-runtime",
+      "description": "微软官方 VSTO 运行时组件（Visual Studio 2010 Tools for Office Runtime），用于运行各类 Office 外接程序与插件。",
+      "categoryId": "system",
+      "icon": "https://a.favicon.im/learn.microsoft.com",
+      "downloadUrl": "https://www.microsoft.com/zh-cn/download/details.aspx?id=48215",
+      "homepage": "https://learn.microsoft.com/zh-cn/visualstudio/vsto/how-to-install-the-visual-studio-tools-for-office-runtime-redistributable",
+      "tags": [
+        "免费"
+      ],
+      "sort": 90,
+      "enabled": true,
+      "cover": "/covers/vsto-runtime.webp"
     }
   ],
-  "updatedAt": "2026-12-28T07:29:27.969Z"
+  "updatedAt": "2026-12-28T09:35:00.000Z"
 }

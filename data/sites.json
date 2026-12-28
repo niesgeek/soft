@@ -4,7 +4,7 @@
   "settings": {
     "siteName": "软匣网站库",
     "siteSubtitle": "AI 中转站、技术论坛、免费域名、VPS 与站长常用导航索引",
-    "announcement": "已整合原 NieGe Meta AFF 导航与站长导航合集，共收录 11 个 AI 中转站、9 个技术交流论坛、6 个免费域名与 3 个常用入口；标注「需捐赠」的论坛欢迎提交闲置邀请码。",
+    "announcement": "已整合原 NieGe Meta AFF 导航与站长导航合集，共收录 11 个 AI 中转站、9 个技术交流论坛、6 个免费域名与 2 个常用入口；标注「需捐赠」的论坛欢迎提交闲置邀请码。",
     "showAnnouncement": true,
     "showCompareTable": true,
     "showFaq": true,
@@ -1057,39 +1057,6 @@
         "实用服务"
       ],
       "rulesTitle": "站点说明",
-      "rules": [],
-      "createdAt": "2026-12-25"
-    },
-    {
-      "id": "ninite",
-      "categoryId": "portal",
-      "name": "Ninite",
-      "domain": "ninite.com",
-      "avatar": "N",
-      "icon": "https://a.favicon.im/ninite.com",
-      "pricingType": "free",
-      "badge": "批量装机",
-      "featured": false,
-      "sortOrder": 3,
-      "status": "active",
-      "visible": true,
-      "allowDonation": false,
-      "summary": "经典的 Windows 常用软件批量打包安装服务，勾选需要的软件即可生成静默自动安装包，自动跳过工具栏与捆绑项。",
-      "url": "https://ninite.com/",
-      "ctaText": "前往打包",
-      "welfare": "",
-      "quotaSummary": "免费生成组合安装器 · 自动静默安装并跳过捆绑",
-      "quotaNote": "可选软件与更新范围以官网实时清单为准。",
-      "promoCode": "",
-      "requireKyc": false,
-      "registrationMode": "免注册直接使用",
-      "models": [],
-      "tags": [
-        "批量装机",
-        "无捆绑",
-        "老牌工具"
-      ],
-      "rulesTitle": "使用说明",
       "rules": [],
       "createdAt": "2026-12-25"
     }
