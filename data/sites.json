@@ -1,23 +1,32 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-31",
   "settings": {
     "siteName": "软匣网站库",
-    "siteSubtitle": "AI 中转站、技术论坛、免费域名、VPS 与站长常用导航索引",
-    "announcement": "已整合原 NieGe Meta AFF 导航与站长导航合集，共收录 11 个 AI 中转站、9 个技术交流论坛、6 个免费域名与 2 个常用入口；标注「需捐赠」的论坛欢迎提交闲置邀请码。",
+    "siteSubtitle": "AI Agent、AI 中转站、技术论坛、免费域名、VPS 与站长常用导航索引",
+    "announcement": "已新增「AI Agent」分类（当前公开 9 个含专属邀请福利的国内外智能体），并整合 11 个 AI 中转站、9 个技术交流论坛、6 个免费域名与 2 个常用入口；标注「需捐赠」的论坛欢迎提交闲置邀请码。",
     "showAnnouncement": true,
     "showCompareTable": true,
     "showFaq": true,
-    "footerDisclaimer": "本站为独立资源索引与优惠整理，与所列平台无官方背书关系；部分链接含推广返利（AFF），站内额度不等同现金，请以各平台实时规则为准。"
+    "footerDisclaimer": "本站为独立资源索引与优惠整理，与所列平台无官方背书关系；部分链接含推广返利（AFF），站内额度与奖励积分不等同现金，请以各平台实时规则为准。"
   },
   "categories": [
+    {
+      "id": "ai-agent",
+      "name": "AI Agent",
+      "slug": "ai-agent",
+      "icon": "🤖",
+      "description": "国内外热门 AI Agent 智能体合集，国内版与国际版独立标注，整理注册门槛、邀请条件与积分奖励",
+      "sortOrder": 1,
+      "visible": true
+    },
     {
       "id": "ai-relay",
       "name": "AI中转站",
       "slug": "ai-relay",
       "icon": "⚡",
       "description": "公益及高性价比 AI API 中转站合集（含福利额度、支持模型与注册说明）",
-      "sortOrder": 1,
+      "sortOrder": 2,
       "visible": true
     },
     {
@@ -26,7 +35,7 @@
       "slug": "forum",
       "icon": "💬",
       "description": "主机、域名、AI 与技术交流社区入口；标注「需捐赠」的论坛欢迎提交闲置邀请码",
-      "sortOrder": 2,
+      "sortOrder": 3,
       "visible": true
     },
     {
@@ -35,7 +44,7 @@
       "slug": "vps",
       "icon": "🖥️",
       "description": "高性价比云服务器与轻量主机推荐",
-      "sortOrder": 3,
+      "sortOrder": 4,
       "visible": true
     },
     {
@@ -44,7 +53,7 @@
       "slug": "free-domain",
       "icon": "🌐",
       "description": "免费二级域名与免费顶级域名申请入口",
-      "sortOrder": 4,
+      "sortOrder": 5,
       "visible": true
     },
     {
@@ -53,7 +62,7 @@
       "slug": "portal",
       "icon": "🧭",
       "description": "维护者主站、社区交流入口与常用装机合集服务",
-      "sortOrder": 5,
+      "sortOrder": 6,
       "visible": true
     },
     {
@@ -62,11 +71,999 @@
       "slug": "other",
       "icon": "📦",
       "description": "其他实用工具与优惠站点",
-      "sortOrder": 6,
+      "sortOrder": 7,
       "visible": true
     }
   ],
   "sites": [
+    {
+      "id": "muse-meta",
+      "categoryId": "ai-agent",
+      "name": "Muse（Meta）",
+      "domain": "muse.ai",
+      "avatar": "M",
+      "icon": "https://a.favicon.im/muse.ai",
+      "pricingType": "freemium",
+      "badge": "双向10亿Token",
+      "featured": true,
+      "sortOrder": 1,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "Meta 推出的个人 AI Agent（提供网页版及 iOS/Android 端「Muse from Meta」），可协助处理日常多步骤任务与跨场景个人代理执行。",
+      "url": "https://muse.ai/join",
+      "ctaText": "立即加入并兑码",
+      "welfare": "邀请奖励：新用户注册后 48 小时内通过「设置 → 一般 → 兑换邀请代码」输入邀请码 G3HBVB，双方各得 10 亿个 Muse 词元（Tokens）。",
+      "quotaSummary": "双向各得 10 亿 Muse Tokens · 须注册后 48 小时内兑换",
+      "quotaNote": "超过 48 小时兑换入口自动消失；单账号约可邀请 20–30 人，Muse Tokens 仅限站内算力消耗不可提现。",
+      "promoCode": "G3HBVB",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 开放注册（48h内填邀请码）",
+      "models": [
+        "Meta AI",
+        "Web + iOS + Android"
+      ],
+      "tags": [
+        "国际版",
+        "双向奖励",
+        "48h限时兑码"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "邀请条件：新用户创建账号后须在 48 小时内进入「设置 → 一般 → 兑换邀请代码」填入有效邀请码，逾期无法补领。",
+        "双方奖励：核验成功后，邀请人与受邀人各自获得 10 亿枚 Muse Tokens（用于 AI 任务算力消耗）。",
+        "上限说明：单个老账号通常限制邀请 20–30 位新用户，额满后该邀请码失效，具体以官方实时政策为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "workbuddy-cn",
+      "categoryId": "ai-agent",
+      "name": "WorkBuddy（国内版）",
+      "domain": "workbuddy.cn",
+      "avatar": "W",
+      "icon": "https://a.favicon.im/workbuddy.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·双向积分",
+      "featured": true,
+      "sortOrder": 2,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "腾讯推出的全场景 AI 办公智能体工作台（国内版），支持国内手机号/微信登录，深度联动腾讯文档、腾讯会议、ima 与本地文件任务交付。",
+      "url": "https://www.workbuddy.cn/events/invitee/?inviteCode=4o75577fo&fromSource=invite_general",
+      "ctaText": "领取福利并注册",
+      "welfare": "邀请奖励：好友通过专属链接/邀请码注册并登录后双方得积分（常见新用户约 2000 积分、邀请人约 500 积分起），另含新人礼包、每日签到与新手任务。",
+      "quotaSummary": "国内版 · 双向积分（常见新客约 2000 / 老客约 500 积分起）",
+      "quotaNote": "账号与积分体系与国际版（workbuddy.ai）独立不互通；积分有效期与具体档位以客户端个人中心当期公告为准。",
+      "promoCode": "4o75577fo",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 微信/手机号登录",
+      "models": [
+        "混元",
+        "DeepSeek",
+        "GLM",
+        "办公智能体"
+      ],
+      "tags": [
+        "国内版",
+        "腾讯出品",
+        "双向积分",
+        "每日签到"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本说明：国内版面向中国大陆用户，使用微信/手机号与人民币结算，与国际版 workbuddy.ai 账号隔离。",
+        "邀请条件：在客户端左下角头像 → 邀请好友获取专属链接/码，好友完成注册并登录客户端即触发绑定。",
+        "奖励与免费攒分：双向发放平台奖励积分，此外首次登录可手动领新人礼包，并可通过客户端每日签到与新手任务攒积分。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "workbuddy-global",
+      "categoryId": "ai-agent",
+      "name": "WorkBuddy（国际版）",
+      "domain": "workbuddy.ai",
+      "avatar": "W",
+      "icon": "https://a.favicon.im/workbuddy.ai",
+      "pricingType": "freemium",
+      "badge": "国际版·每日签到",
+      "featured": true,
+      "sortOrder": 3,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "腾讯 WorkBuddy 面向海外用户的国际站版本，支持多语言与国际支付（Visa/Mastercard/Apple Pay），内置 Buddy 加油站每日签到与跨应用任务编排。",
+      "url": "https://workbuddy.ai/invite?code=DG5P8LPJ",
+      "ctaText": "领取国际版福利",
+      "welfare": "邀请与签到：新用户领初始免费积分；桌面端个人版内置每日签到（连续 3/7/14 天阶梯加码）；通过专属链接邀请好友注册双方可获平台奖励积分。",
+      "quotaSummary": "国际版 · 新人积分 + 连续签到加码 + 双向邀请积分",
+      "quotaNote": "账号与计费和国内版（workbuddy.cn）独立，邀请链接不可跨区通用；具体单次邀请积分数以国际版端内实时规则为准。",
+      "promoCode": "DG5P8LPJ",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 海外邮箱/国际账号",
+      "models": [
+        "海外主流模型",
+        "多语言 Agent"
+      ],
+      "tags": [
+        "国际版",
+        "腾讯国际",
+        "连续签到",
+        "双向积分"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本说明：面向海外用户的独立站点，支持 Visa/Mastercard/Apple Pay，与国内版 workbuddy.cn 不互通。",
+        "签到福利：国际站桌面客户端（v5.12.5+）支持「Buddy 加油站」每日签到，连签 3/7/14 天享额外阶梯积分。",
+        "邀请奖励：分享国际版专属邀请链接，好友注册并登录后双方发放平台奖励积分，具体额度以账户中心实时活动为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "trae-cn",
+      "categoryId": "ai-agent",
+      "name": "TRAE（国内版）",
+      "domain": "trae.cn",
+      "avatar": "T",
+      "icon": "https://a.favicon.im/trae.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·双向500分",
+      "featured": true,
+      "sortOrder": 4,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "字节跳动推出的国内版 AI 原生 IDE 与 SOLO 智能体，支持国内手机号/微信登录并内置国产主流编程大模型，面向中文与国内网络环境深度优化。",
+      "url": "https://www.trae.cn/events/code-fission/8NY4KLJ5D5A3?utm_source=copy_link&utm_medium=code_fission&activity_id=code_fission_202612",
+      "ctaText": "领取福利并注册",
+      "welfare": "邀请奖励：好友通过专属链接注册并下载登录桌面客户端，双方各得 AI 通用积分（常见各 500 积分）；拉新活动期达标人数还可叠加兑换咖啡券/京东卡。",
+      "quotaSummary": "国内版 · 双向各 500 积分（须下载登录桌面端才算有效）",
+      "quotaNote": "账号、积分与邀请链接均与国际版（trae.ai）完全不互通；同一设备通常仅限被邀请一次。",
+      "promoCode": "8NY4KLJ5D5A3",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 手机号/微信登录",
+      "models": [
+        "豆包",
+        "DeepSeek",
+        "GLM",
+        "Kimi",
+        "SOLO Agent"
+      ],
+      "tags": [
+        "国内版",
+        "字节跳动",
+        "双向500积分",
+        "需登客户端"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "有效邀请条件：被邀请人须为从未注册过 TRAE 的新用户（同设备限 1 次），通过链接注册后必须下载并登录 TRAE 桌面客户端，仅网页注册不计入。",
+        "双方奖励：常规拉新期双方各得 500 AI 通用积分（可用于编程对话与 SOLO 任务），在「用量管理 → 奖励积分 → 邀请奖励」查看。",
+        "活动叠加：官方阶段性大促期间累计满 2 人/4 人等可额外领餐饮券或京东卡，以 trae.cn 当期活动页为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "qoder-cn",
+      "categoryId": "ai-agent",
+      "name": "Qoder（国内版 · 阿里）",
+      "domain": "qoder.cn",
+      "avatar": "Q",
+      "icon": "https://a.favicon.im/qoder.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·邀友400分",
+      "featured": true,
+      "sortOrder": 5,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "阿里巴巴通义灵码团队打造的国内版 Agentic 编程平台（Qoder CN），支持阿里云账号快捷登录与人民币计费，内置通义千问及国内主流大模型。",
+      "url": "https://qoder.cn/activities?referral_code=N8YsiGW8QA53bVmKZNxhE0w4BhtMjMOF",
+      "ctaText": "领取福利并注册",
+      "welfare": "邀请奖励：新用户注册赠初始 Credits；好友通过专属链接注册并在规定期内（如 14 天内）完成首次对话/积分消耗或首购任务，邀请人得 Credits 奖励（常见 400 积分起）。",
+      "quotaSummary": "国内版 · 新人赠初始 Credits · 达标邀友得 400 积分起",
+      "quotaNote": "与国际版（qoder.com）账号完全独立，邀请链接不可跨版通用；单人累计邀请奖励通常设有上限（约百人）。",
+      "promoCode": "N8YsiGW8QA53bVmKZNxhE0w4BhtMjMOF",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 阿里云账号/手机号",
+      "models": [
+        "Qwen",
+        "DeepSeek",
+        "GLM",
+        "Kimi"
+      ],
+      "tags": [
+        "国内版",
+        "阿里巴巴",
+        "邀友400积分",
+        "阿里云登录"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本说明：Qoder CN（qoder.cn）为国内独立站点，支持阿里云账号与人民币结算，邀请链接仅限国内版注册生效。",
+        "有效邀请条件：被邀请好友通过专属链接注册登录，并在指定周期内（如 14 天内）完成首次 AI 对话、消耗指定积分或完成首购任务。",
+        "邀请人奖励：达标后发放 Credits 算力积分（常见 400 积分起或买赠加码，累计上限约百人），具体数值以 qoder.cn 活动页为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "qoder-global",
+      "categoryId": "ai-agent",
+      "name": "Qoder（国际版 · 阿里）",
+      "domain": "qoder.com",
+      "avatar": "Q",
+      "icon": "https://a.favicon.im/qoder.com",
+      "pricingType": "freemium",
+      "badge": "国际版·全球模型",
+      "featured": false,
+      "sortOrder": 6,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "阿里巴巴面向全球开发者的 Agentic 编程开发平台国际版，集成全球顶尖编程大模型，采用美元计费，支持端到端代码库理解与自主任务交付。",
+      "url": "https://qoder.com/activities?referral_code=y1wWIQOR6olp8KHMBxEFh9KtjCbx8vqU",
+      "ctaText": "领取国际版福利",
+      "welfare": "新人与邀请：新用户注册享免费试用 Credits / Pro 体验；邀请好友须在规定窗口内完成登录与首次任务消耗后触发 Credits 奖励，具体以国际站账户页为准。",
+      "quotaSummary": "国际版 · 新人试用 Credits · 好友激活消费后触发邀请奖励",
+      "quotaNote": "账号与计费和国内版（qoder.cn）完全独立，不支持跨版本使用邀请链接。",
+      "promoCode": "y1wWIQOR6olp8KHMBxEFh9KtjCbx8vqU",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 邮箱/GitHub 登录",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Qwen"
+      ],
+      "tags": [
+        "国际版",
+        "阿里巴巴",
+        "美元计费",
+        "全球模型"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本隔离：国际站采用美元计费与海外模型路由，与 Qoder CN（qoder.com.cn）账号互不互通。",
+        "邀请规则：通过国际站个人中心生成专属链接，受邀用户注册并在活动期内完成首次使用/积分消耗后向邀请人发放 Credits，具体门槛以官网实时条款为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "zcode-cn",
+      "categoryId": "ai-agent",
+      "name": "ZCode（智谱 · Z.ai）",
+      "domain": "zcode.z.ai",
+      "avatar": "Z",
+      "icon": "https://a.favicon.im/zcode.z.ai",
+      "pricingType": "freemium",
+      "badge": "国内版·首单9折",
+      "featured": true,
+      "sortOrder": 7,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "智谱 AI 官方 Agentic 编程开发环境（中国区），与 BigModel 国内手机号账号及 GLM Coding Plan 套餐自动互通，支持长周期开发与远程控制。",
+      "url": "https://zcode.z.ai/invite/HKRRHM2Y",
+      "ctaText": "领取邀请福利",
+      "welfare": "「拼好模」邀请有礼：受邀新用户首次付费订阅 GLM Coding Plan 享 9 折立减；邀请人得好友首单实付金额 10% 平台赠金，每满 30 人再额外奖励总额 10%。",
+      "quotaSummary": "国内版 · 受邀首单 9 折 · 邀请人得 10% 赠金（满 3 人解锁）",
+      "quotaNote": "赠金长期有效，可用于抵扣 Coding Plan、资源包与 API 调用（不可提现）；同一时间仅能登录国内区或国际区之一。",
+      "promoCode": "HKRRHM2Y",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 智谱 BigModel 手机号登录",
+      "models": [
+        "GLM-5.x",
+        "GLM Coding Plan",
+        "支持 BYOK"
+      ],
+      "tags": [
+        "国内版",
+        "智谱 AI",
+        "首单9折",
+        "10%返赠金"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "受邀条件：须为智谱平台新用户或无历史付费订阅记录，通过好友专属链接注册并首次付费订阅 GLM Coding Plan，享 9 折立减（限 1 次）。",
+        "邀请人奖励：每成功邀请 1 人完成首单付费，得该笔实付金额的 10% 平台赠金；满 3 人解锁前 3 单奖励，之后即时到账。",
+        "阶梯叠加：每累计达标 30 名有效好友，额外获这 30 单实付总额的 10% 一次性加码赠金，可循环叠加。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "hey-momo",
+      "categoryId": "ai-agent",
+      "name": "Hey Momo",
+      "domain": "hey-momo.com",
+      "avatar": "M",
+      "icon": "https://a.favicon.im/hey-momo.com",
+      "pricingType": "freemium",
+      "badge": "双向5000万Token",
+      "featured": false,
+      "sortOrder": 8,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "高人气个人 AI Agent 产品（对标 Muse），支持先进大模型后端驱动的个人任务代理执行，当前处于 Beta 内测放量阶段。",
+      "url": "https://hey-momo.com/waitlist?invite=wgygvj5j8f",
+      "ctaText": "加入 Waitlist",
+      "welfare": "邀请奖励：通过专属邀请链接报名 Waitlist 并通过官方审核激活后，双方通常各获大额免费 Token（早期内测活动为各 5,000 万 Token）。",
+      "quotaSummary": "国际版 · Waitlist 邀请审核 · 双方最高各约 5,000 万 Token",
+      "quotaNote": "内测热度高，官方会动态调整审核门槛与放量节奏（偶尔需排队或等待服务器扩容），具体奖励以通过审核后账户到账为准。",
+      "promoCode": "wgygvj5j8f",
+      "requireKyc": false,
+      "registrationMode": "国际版 · Waitlist 邀请排队",
+      "models": [
+        "Claude 等先进模型",
+        "Personal Agent"
+      ],
+      "tags": [
+        "国际版",
+        "Waitlist",
+        "双向奖励",
+        "Beta内测"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "报名条件：点击专属邀请链接提交邮箱加入 Waitlist，等待官方分批审核放行。",
+        "双方奖励：受邀好友通过审核并完成指定初始激活后，邀请人与受邀人通常各获大额免费 Token（早期活动为 5,000 万 Token）。",
+        "状态提示：内测期间链接额度与审核规则可能动态调整，具体以 hey-momo.com 实时公告为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "todayai",
+      "categoryId": "ai-agent",
+      "name": "Today AI（国内版）",
+      "domain": "todayai.cn",
+      "avatar": "T",
+      "icon": "https://a.favicon.im/todayai.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·个人助理",
+      "featured": false,
+      "sortOrder": 9,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "汇翮智能（原 Teambition 创始人齐俊元团队）推出的原生个人 AI 助理，接入日历、邮件与文件工作流，主动提供晨间简报与跨平台任务追踪。",
+      "url": "https://todayai.cn/login?utm_source=invitation&utm_id=Xa9-_gh-evvS",
+      "ctaText": "领取邀请福利",
+      "welfare": "邀请福利：通过专属邀请链接登录注册可领取新用户初始 Token / Pro 体验权益，邀请好友注册也可获额外 Token、积分或会员时长奖励。",
+      "quotaSummary": "国内版 · 专属邀请链接直登 · 新客初始额度 + 邀请奖励",
+      "quotaNote": "目前为国内版独立站点（todayai.cn），具体单次邀请奖励额度与有效期以个人后台实时活动页为准。",
+      "promoCode": "Xa9-_gh-evvS",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 专属邀请链接登录",
+      "models": [
+        "个人工作流 Agent",
+        "日程与任务追踪"
+      ],
+      "tags": [
+        "国内版",
+        "个人AI助理",
+        "晨间简报",
+        "邀请福利"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "参与方式：通过专属邀请链接进入 todayai.cn 完成新用户登录注册即可自动绑定邀请关系。",
+        "双方奖励：新用户获初始免费 Token / 会员体验，邀请人按官方当期活动获额外 Token、积分或权益延长。",
+        "说明：具体奖励档位与有效期以 todayai.cn 个人中心活动页面实时公告为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "grok-bot",
+      "categoryId": "ai-agent",
+      "name": "Grok Bot（xAI）",
+      "domain": "grok.com",
+      "avatar": "G",
+      "icon": "https://a.favicon.im/grok.com",
+      "pricingType": "freemium",
+      "badge": "邀友得 $25",
+      "featured": false,
+      "sortOrder": 100,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "xAI 推出的云端 AI Agent 队友平台，每个 Bot 拥有独立云端虚拟电脑，支持 24 小时后台自主浏览网页、运行代码与多 Bot 协同。",
+      "url": "https://grok.com/",
+      "ctaText": "访问官网",
+      "welfare": "邀请奖励：受邀好友获 2 周 Premium 高级版免费试用；好友绑定可确认邮箱或转为付费订阅后，邀请人获 $25 使用额度（Usage Credits）。",
+      "quotaSummary": "好友享 2 周高级版试用 · 达标后邀请人得 $25 额度",
+      "quotaNote": "另设 Grok Bot Template Rewards 模板创作者激励，分享热门公开 Agent 模板可获额外奖励。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · X/邮箱登录",
+      "models": [
+        "Grok",
+        "云端虚拟电脑",
+        "多 Agent 协同"
+      ],
+      "tags": [
+        "国际版",
+        "xAI",
+        "邀友得$25"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "受邀福利：通过好友专属链接注册可免费体验 2 周 Grok Bot 高级版（Premium）。",
+        "达标条件：受邀人须连接可验证的电子邮箱账户，或转化为正式付费订阅用户。",
+        "邀请人奖励：每成功达标 1 位好友，邀请人可获 $25 Usage Credits；具体结算细则以 grok.com 账户页为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "zcode-global",
+      "categoryId": "ai-agent",
+      "name": "ZCode（国际版 · Z.ai）",
+      "domain": "zcode.z.ai",
+      "avatar": "Z",
+      "icon": "https://a.favicon.im/zcode.z.ai",
+      "pricingType": "freemium",
+      "badge": "国际版·全球站",
+      "featured": false,
+      "sortOrder": 101,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "智谱 Z.ai 面向海外开发者的全球站 Agentic 编程工作台，支持英文界面、美元结算与多 Agent 长程任务编排，亦支持自带第三方 API Key。",
+      "url": "https://zcode.z.ai/",
+      "ctaText": "访问国际版",
+      "welfare": "国际版提供新用户免费体验与周期促销活动；邀请返利/免费试用额度以 Z.ai 全球站账户页实时活动为准（与国内 BigModel 账号隔离）。",
+      "quotaSummary": "国际版 · 美元结算 · 支持 BYOK · 邀请活动以全球站为准",
+      "quotaNote": "客户端同一时间仅能保持一个区域身份，切换中国区与全球站需先退出登录再重新选择区域。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · Z.ai Global 账号",
+      "models": [
+        "GLM 系列",
+        "支持 BYOK"
+      ],
+      "tags": [
+        "国际版",
+        "Z.ai",
+        "美元计费",
+        "多端协同"
+      ],
+      "rulesTitle": "版本与邀请说明",
+      "rules": [
+        "账号隔离：全球站采用国际账号与美元计价，与国内 BigModel（zcode.z.ai/cn）套餐及邀请关系不互通。",
+        "邀请规则：国际站邀请与试用活动不定期更新，请登录后在 Z.ai 账户/计费中心查看实时 Referral 政策。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "trae-global",
+      "categoryId": "ai-agent",
+      "name": "TRAE（国际版）",
+      "domain": "trae.ai",
+      "avatar": "T",
+      "icon": "https://a.favicon.im/trae.ai",
+      "pricingType": "freemium",
+      "badge": "国际版·海外模型",
+      "featured": false,
+      "sortOrder": 102,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "字节跳动面向全球开发者的海外版 AI IDE 与 TRAE SOLO，支持 Google/GitHub 登录与海外主流大模型，提供 Free/Lite/Pro/Ultra 多档方案。",
+      "url": "https://www.trae.ai/",
+      "ctaText": "访问国际版",
+      "welfare": "免费与试用：提供基础免费版及不定期 14 天 Pro 试用；国际版目前无常态化公开双向邀请返利活动，TRAE SOLO 尝鲜码多在官方 Discord 或黑客松发放。",
+      "quotaSummary": "国际版 · 无常态化邀请返利 · 含免费档与不定期 14 天 Pro 试用",
+      "quotaNote": "账号、订阅及活动均与国内版（trae.cn）完全独立，无法跨区转移额度或使用国内版邀请码。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · Google/GitHub 登录",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "TRAE SOLO"
+      ],
+      "tags": [
+        "国际版",
+        "字节跳动",
+        "无常态返利",
+        "海外大模型"
+      ],
+      "rulesTitle": "版本与邀请说明",
+      "rules": [
+        "版本隔离：国际版面向海外用户，支持 Google/GitHub 登录与美元订阅，与国内版 trae.cn 互不互通。",
+        "邀请现状：国际版未开放长期固定的“邀友送额度”返利计划，免费额外额度主要来自官方周年庆促销、Discord 社区活动或 Hackathon 发放的 SOLO 邀请码。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "loomy",
+      "categoryId": "ai-agent",
+      "name": "Loomy（科大讯飞）",
+      "domain": "loomy.xunfei.cn",
+      "avatar": "L",
+      "icon": "https://a.favicon.im/loomy.xunfei.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·填码兑分",
+      "featured": false,
+      "sortOrder": 103,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "科大讯飞推出的桌面级 AI 办公智能体（支持 Windows 10/11 与 macOS），支持跨应用任务执行、多步骤拆解及飞书/钉钉远程操控。",
+      "url": "https://loomy.xunfei.cn/",
+      "ctaText": "访问官网",
+      "welfare": "邀请与免费额度：注册享初始基础积分与每日登录福利；客户端内「设置 → 邀请码/兑换积分」填入好友邀请码可领额外积分，且支持绑定本地第三方 API Key 零积分消耗。",
+      "quotaSummary": "国内版 · 填好友邀请码领积分 · 支持自带本地 API Key",
+      "quotaNote": "目前仅提供国内版客户端；限时免费模型消耗极低，重度多模态任务消耗积分，具体邀请返利比例以客户端内公告为准。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 客户端登录（可填邀请码）",
+      "models": [
+        "讯飞星火",
+        "第三方 API Key（BYOK）"
+      ],
+      "tags": [
+        "国内版",
+        "科大讯飞",
+        "填码兑积分",
+        "飞书钉钉联动"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "邀请码兑换路径：下载安装 Loomy 桌面端并登录后，进入「设置 → 邀请码 / 兑换积分」输入好友专属邀请码即可领取奖励积分。",
+        "日常免费途径：含新用户初始基础积分、每日登录/任务积分以及部分限时免费模型。",
+        "零积分玩法：支持在设置中配置个人第三方 API Key（仅存本地），直接绕过平台积分消耗。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "xiaodou",
+      "categoryId": "ai-agent",
+      "name": "小豆（字节豆包 Agent）",
+      "domain": "doubao.com",
+      "avatar": "豆",
+      "icon": "https://a.favicon.im/doubao.com",
+      "pricingType": "freemium",
+      "badge": "国内App·邀请公测",
+      "featured": false,
+      "sortOrder": 104,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "字节跳动豆包团队推出的个人 AI 助理（Personal Agent）独立 App，主打主动服务、日程管理、行程代办与生活信息任务执行（App Store / 安卓商店搜「小豆」）。",
+      "url": "https://www.doubao.com/",
+      "ctaText": "了解豆包生态",
+      "welfare": "邀请制公测：新用户须凭有效邀请码激活体验并获初始免费使用额度；老用户分享个人邀请码成功拉新后，可获得官方赠送的额外免费额度。",
+      "quotaSummary": "国内独立 App · 公测需邀请码激活 · 成功拉新赠额外免费额度",
+      "quotaNote": "暂无独立网页端（iOS 开发者：北京春田知韵科技有限公司）；无统一固定拉新上限，奖励额度随公测批次动态调整，请谨防黄牛炒码。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 邀请码激活（移动端 App）",
+      "models": [
+        "豆包大模型",
+        "个人主动助理"
+      ],
+      "tags": [
+        "国内版",
+        "字节豆包",
+        "邀请制公测",
+        "独立App"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "获取方式：在苹果 App Store 或国内主流安卓商店搜索「小豆」下载；公测期需输入老用户分享的邀请码激活，无码可先加入候补排队。",
+        "双方奖励：受邀激活后获赠初始免费使用额度；已激活用户分享自己的邀请码成功邀请好友加入，可获得额外免费使用额度。",
+        "风险提示：官方未公布固定不变的奖励档位且提醒防范付费买卖邀请码，建议通过好友分享或正规社群公益接力获取。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "manus",
+      "categoryId": "ai-agent",
+      "name": "Manus",
+      "domain": "manus.im",
+      "avatar": "M",
+      "icon": "https://a.favicon.im/manus.im",
+      "pricingType": "freemium",
+      "badge": "邀友得500分",
+      "featured": false,
+      "sortOrder": 105,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "高人气通用云端沙盒 AI Agent，内置云端虚拟机可自主完成网页调研、数据分析、网站搭建与文档生成等复杂长流程任务。",
+      "url": "https://manus.im/",
+      "ctaText": "访问官网",
+      "welfare": "邀请与免费额度：新用户注册通常赠 1,000 积分（活动期可达 1,800），每日登录刷新约 300 积分；通过专属链接成功邀请新用户注册验证，邀请人得 500 积分。",
+      "quotaSummary": "注册 1000 积分 + 每日 300 积分 · 邀友得 500 积分",
+      "quotaNote": "另设高校 Campus 学术计划可享额外权益；官方严禁临时邮箱或自邀刷分，违者可能清零积分或封号。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 开放注册",
+      "models": [
+        "多模型调度",
+        "Cloud VM 沙盒"
+      ],
+      "tags": [
+        "国际版",
+        "通用Agent",
+        "每日300分",
+        "邀友500分"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "日常免费额度：新用户注册通常获 1,000 初始积分，且每日登录自动刷新约 300 免费积分。",
+        "邀请奖励：在 Profile → Share with Friends 复制专属邀请链接，好友通过完整链接完成新用户注册与验证后，邀请人获 500 积分。",
+        "合规提示：严禁使用临时邮箱或同人小号自邀；高校师生/校友可额外关注官方 Campus Program。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "genspark",
+      "categoryId": "ai-agent",
+      "name": "Genspark Super Agent",
+      "domain": "genspark.ai",
+      "avatar": "G",
+      "icon": "https://a.favicon.im/genspark.ai",
+      "pricingType": "freemium",
+      "badge": "双向1000分",
+      "featured": false,
+      "sortOrder": 106,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "面向全球用户的超级智能体工作台，集成 AI 搜索、深度研究报告、AI PPT 幻灯片、表格与多模态内容生成能力。",
+      "url": "https://www.genspark.ai/",
+      "ctaText": "访问官网",
+      "welfare": "邀请奖励：在左下角或个人中心「Invite Friends」复制专属链接，好友通过链接完成注册激活后，新用户与邀请人双向通常各得 1,000 积分。",
+      "quotaSummary": "双向各得约 1,000 积分 · 需同标签页直链注册",
+      "quotaNote": "建议点击邀请链接后在同一浏览器标签页直接完成注册，避免中途跳转或清理 Cookie 导致绑定失效；具体数额以官方后台实时展示为准。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · Google/邮箱注册",
+      "models": [
+        "多模型混合调度",
+        "AI Slides",
+        "Deep Research"
+      ],
+      "tags": [
+        "国际版",
+        "Super Agent",
+        "双向1000积分"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "邀请条件：好友须直接点击专属邀请链接（含 invite_code 参数）并在同一标签页完成新账号注册与激活。",
+        "双方奖励：常规推荐计划下，受邀新用户与邀请人各自获得约 1,000 Credits（可用于 AI 搜索、报告、PPT 等高阶功能）。",
+        "注意事项：每日免费额度及邀请积分标准可能随官方促销微调，请以账户内 Invite Friends 页面为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "codebuddy-cn",
+      "categoryId": "ai-agent",
+      "name": "CodeBuddy（国内版 · 腾讯）",
+      "domain": "codebuddy.cn",
+      "avatar": "C",
+      "icon": "https://a.favicon.im/codebuddy.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·国产模型",
+      "featured": false,
+      "sortOrder": 107,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "腾讯云 AI 编程智能体（国内版），覆盖独立 AI IDE、VS Code/JetBrains 插件与 CLI 终端，内置混元、DeepSeek、GLM 等国产大模型。",
+      "url": "https://www.codebuddy.cn/",
+      "ctaText": "访问国内版",
+      "welfare": "新人与邀请：绑定腾讯云国内站账号可领新人免费 Credits 及阶段性签到/云资源联动额度；拉新邀请积分随腾讯云福利中心当期活动开放。",
+      "quotaSummary": "国内版 · 腾讯云账号登录 · 新人 Credits + 阶段性拉新活动",
+      "quotaNote": "安装包/CLI 通常带 _cn 标识，账号与积分和国际版（codebuddy.ai）完全独立不互通。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 腾讯云国内站账号",
+      "models": [
+        "腾讯混元",
+        "DeepSeek",
+        "GLM"
+      ],
+      "tags": [
+        "国内版",
+        "腾讯云",
+        "IDE+插件+CLI"
+      ],
+      "rulesTitle": "版本与邀请说明",
+      "rules": [
+        "版本区分：国内版绑定腾讯云国内站账号，主推国产合规大模型；国际版 codebuddy.ai 需单独注册腾讯云国际站账号。",
+        "奖励规则：注册礼包、每日/周期签到与好友邀请积分活动按阶段上线，登录后在「账户中心 / 福利中心」查看最新专属邀请码与细则。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "codebuddy-global",
+      "categoryId": "ai-agent",
+      "name": "CodeBuddy（国际版 · 腾讯）",
+      "domain": "codebuddy.ai",
+      "avatar": "C",
+      "icon": "https://a.favicon.im/codebuddy.ai",
+      "pricingType": "freemium",
+      "badge": "国际版·海外模型",
+      "featured": false,
+      "sortOrder": 108,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "腾讯云面向海外开发者的 CodeBuddy 国际版，提供独立 IDE、插件与 CLI，支持 GPT、Claude、Gemini 等海外顶尖模型与设计图转代码。",
+      "url": "https://www.codebuddy.ai/",
+      "ctaText": "访问国际版",
+      "welfare": "免费与邀请：新用户注册赠初始试用 Credits，并带每日重置基础免费额度（Pro 约 $9.95/月起）；邀请活动以国际版 Account/Rewards 页当期公告为准。",
+      "quotaSummary": "国际版 · 新人试用 Credits + 每日重置免费额度",
+      "quotaNote": "绑定腾讯云国际站账号，与国内版（codebuddy.cn）数据与积分完全隔离。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 腾讯云国际站/海外账号",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini"
+      ],
+      "tags": [
+        "国际版",
+        "腾讯云国际",
+        "每日重置额度"
+      ],
+      "rulesTitle": "版本与邀请说明",
+      "rules": [
+        "版本区分：支持海外顶尖大模型，采用美元订阅（Pro 约 $9.95/月起），账号体系与国内版互不通用。",
+        "邀请规则：国际版推广期会开放邀请好友得 Credits 活动，具体条件与单次奖励以 codebuddy.ai 个人账户中心为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "minimax-agent-cn",
+      "categoryId": "ai-agent",
+      "name": "MiniMax Agent（国内版）",
+      "domain": "agent.minimaxi.com",
+      "avatar": "M",
+      "icon": "https://a.favicon.im/minimaxi.com",
+      "pricingType": "freemium",
+      "badge": "国内版·签到+9折",
+      "featured": false,
+      "sortOrder": 109,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "MiniMax 国内版通用与编程智能体平台（关联 minimaxi.com 生态），支持全栈网页生成、长程调研与多模态复杂任务执行。",
+      "url": "https://agent.minimaxi.com/",
+      "ctaText": "访问国内版",
+      "welfare": "福利与邀请：新用户注册通常赠 3,000–5,000 初始积分，部分端内支持每日签到领约 400 积分（约 30 天有效）；开放平台 Token Plan 好友邀请订阅享 9 折。",
+      "quotaSummary": "国内版 · 新客 3000-5000 积分 + 签到 · 邀友订阅享 9 折",
+      "quotaNote": "与国际版（minimax.io）账号体系独立；官方另常举办专家贡献计划与黑客松发放高额积分奖励。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 手机号登录",
+      "models": [
+        "MiniMax-M2.x",
+        "MiniMax Agent"
+      ],
+      "tags": [
+        "国内版",
+        "MiniMax",
+        "每日签到",
+        "订阅9折"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "新客与签到：新用户注册登录通常获 3,000–5,000 免费积分；部分客户端/页面每日签到可领基础积分（多为 30 天有效）。",
+        "邀请优惠：MiniMax 开放平台 Token Plan 共建邀请计划下，受邀好友通过专属码订阅套餐可享 9 折等折扣优惠。",
+        "挑战赛激励：提交高质量真实场景用例或参加官方 AI Agent Challenge 还有机会赢取数千至上万积分或奖金。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "minimax-agent-global",
+      "categoryId": "ai-agent",
+      "name": "MiniMax Agent（国际版）",
+      "domain": "agent.minimax.io",
+      "avatar": "M",
+      "icon": "https://a.favicon.im/minimax.io",
+      "pricingType": "freemium",
+      "badge": "国际版·全球挑战赛",
+      "featured": false,
+      "sortOrder": 110,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "MiniMax 面向海外用户的多语言 AI Agent 平台，支持复杂多步骤网页/应用构建与深度研究，账号与计费独立于国内站。",
+      "url": "https://agent.minimax.io/",
+      "ctaText": "访问国际版",
+      "welfare": "免费与激励：新用户注册获初始免费体验积分；官方定期面向全球开发者举办 AI Agent Challenge 与用例征集，奖励高额积分与现金大奖。",
+      "quotaSummary": "国际版 · 新客免费额度 · 全球挑战赛与专家激励",
+      "quotaNote": "账号、积分与国内版（minimaxi.com）不互通；邀请与折扣活动以 minimax.io 实时页面为准。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 海外邮箱/Google 登录",
+      "models": [
+        "MiniMax 国际模型",
+        "Full-Stack Agent"
+      ],
+      "tags": [
+        "国际版",
+        "MiniMax",
+        "多语言",
+        "挑战赛"
+      ],
+      "rulesTitle": "版本与邀请说明",
+      "rules": [
+        "版本隔离：面向全球用户的独立站点（minimax.io），与国内版 agent.minimaxi.com 账号与积分不互通。",
+        "奖励方式：除新用户基础免费积分外，主要通过全球 AI Agent Challenge 黑客松及官方推荐活动获取额外积分。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "coze-space-cn",
+      "categoryId": "ai-agent",
+      "name": "扣子空间 / Coze（国内版）",
+      "domain": "space.coze.cn",
+      "avatar": "扣",
+      "icon": "https://a.favicon.im/coze.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·任务攒分",
+      "featured": false,
+      "sortOrder": 111,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "字节跳动国内版多 Agent 任务协作平台与智能体工坊（关联 coze.cn），支持 MCP 插件生态、自动化工作流与一键交付报告/网页。",
+      "url": "https://space.coze.cn/",
+      "ctaText": "访问国内版",
+      "welfare": "邀请与积分：新功能内测期支持邀请码激活；日常可通过邀请新用户完成指定体验任务、每日登录/发布 Bot 及社区活动获得双向积分反哺。",
+      "quotaSummary": "国内版 · 邀友体验赚积分 + 每日任务积分 · 手机号/飞书登录",
+      "quotaNote": "与国际版（coze.com）账号、积分与底层模型完全不互通；具体单次邀请积分数以端内活动弹窗为准。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 手机号/飞书登录",
+      "models": [
+        "豆包大模型",
+        "MCP 插件生态"
+      ],
+      "tags": [
+        "国内版",
+        "字节跳动",
+        "多Agent协作",
+        "MCP"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本区分：国内版依托字节国内生态，内置豆包等国产模型并支持人民币与国内社群活动，与国际版 coze.com 独立。",
+        "邀请机制：通过个人中心专属链接/邀请码拉新，受邀人注册并完成指定体验任务后，双方获得对应平台积分奖励。",
+        "其他攒分：每日登录、发布 Bot、使用插件及参与官方社区活动均可获得免费积分。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "coze-global",
+      "categoryId": "ai-agent",
+      "name": "Coze（国际版）",
+      "domain": "coze.com",
+      "avatar": "C",
+      "icon": "https://a.favicon.im/coze.com",
+      "pricingType": "freemium",
+      "badge": "国际版·海外模型",
+      "featured": false,
+      "sortOrder": 112,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "字节跳动面向全球用户的 Coze 国际版智能体构建平台，支持 Google/Discord 登录与 GPT/Claude 等海外大模型，适合多渠道 Bot 发布。",
+      "url": "https://www.coze.com/",
+      "ctaText": "访问国际版",
+      "welfare": "免费与计费：采用美元计费与海外额度重置机制，提供基础免费体验额度；暂无固定现金/大额拉新返利，具体额度政策以国际站控制台为准。",
+      "quotaSummary": "国际版 · 美元计费 · 海外模型生态 · 无固定拉新返利",
+      "quotaNote": "账号、项目与积分账户均与国内版（coze.cn / space.coze.cn）完全不互通。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · Google/Discord 登录",
+      "models": [
+        "GPT",
+        "Claude",
+        "海外工作流插件"
+      ],
+      "tags": [
+        "国际版",
+        "字节跳动",
+        "无固定返利",
+        "Bot平台"
+      ],
+      "rulesTitle": "版本与邀请说明",
+      "rules": [
+        "版本隔离：海外版面向国际开发者，支持海外社交账号登录与海外大模型调用，与国内扣子数据不互通。",
+        "额度规则：免费重置额度及订阅套餐以 coze.com 控制台实时定价页为准。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "tiangong-cn",
+      "categoryId": "ai-agent",
+      "name": "天工超级智能体（国内版）",
+      "domain": "tiangong.cn",
+      "avatar": "天",
+      "icon": "https://a.favicon.im/tiangong.cn",
+      "pricingType": "freemium",
+      "badge": "国内版·办公全能",
+      "featured": false,
+      "sortOrder": 113,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "昆仑万维国内版 DeepResearch 与办公超级智能体，基于 Skill 架构一键生成 AI 文档、PPT、表格、图像、播客与网页。",
+      "url": "https://www.tiangong.cn/",
+      "ctaText": "访问国内版",
+      "welfare": "邀请与福利：登录官网或天工 App「福利中心 / 邀请好友」分享专属链接，邀请新用户注册体验或完成新手任务可获积分抵扣高阶生成次数。",
+      "quotaSummary": "国内版 · 邀友注册与新手任务领积分 · 适配国内网络与支付",
+      "quotaNote": "与国际版（skywork.ai）账号体系独立；具体单次邀请积分数及有效期以端内最新公告为准。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国内版 · 手机号登录",
+      "models": [
+        "天工大模型",
+        "DeepResearch",
+        "AI PPT/文档"
+      ],
+      "tags": [
+        "国内版",
+        "昆仑万维",
+        "办公智能体",
+        "邀友赚积分"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本区分：国内版针对中文办公场景与国内支付习惯优化，与海外版 skywork.ai 账号不互通。",
+        "邀请规则：在官网或 App 个人中心/福利中心获取专属链接，好友通过链接注册并体验指定功能后双方发放积分，可用于抵扣任务次数。"
+      ],
+      "createdAt": "2026-12-31"
+    },
+    {
+      "id": "skywork-global",
+      "categoryId": "ai-agent",
+      "name": "Skywork AI（国际版）",
+      "domain": "skywork.ai",
+      "avatar": "S",
+      "icon": "https://a.favicon.im/skywork.ai",
+      "pricingType": "freemium",
+      "badge": "国际版·邀友500分",
+      "featured": false,
+      "sortOrder": 114,
+      "status": "active",
+      "visible": false,
+      "allowDonation": false,
+      "summary": "昆仑万维天工的海外国际版 AI Workspace Super Agent，支持多语言一键生成深度研究报告、精美 PPT、电子表格、播客与交互网页。",
+      "url": "https://skywork.ai/",
+      "ctaText": "访问国际版",
+      "welfare": "邀请奖励：在个人中心或侧边栏「Invite Friends / Earn Points」分享专属链接，每成功邀请 1 位新用户注册并体验通常可获约 500 积分抵扣高级任务次数。",
+      "quotaSummary": "国际版 · 邀友注册使用通常得约 500 积分",
+      "quotaNote": "账号与计费和国内版（tiangong.cn）独立；积分奖励与每日额度以 skywork.ai 实时活动页面为准。",
+      "promoCode": "",
+      "requireKyc": false,
+      "registrationMode": "国际版 · 邮箱/Google 登录",
+      "models": [
+        "Skywork DeepResearch",
+        "多模态办公 Agent"
+      ],
+      "tags": [
+        "国际版",
+        "昆仑万维",
+        "邀友500积分",
+        "深度研究"
+      ],
+      "rulesTitle": "邀请条件与奖励细则",
+      "rules": [
+        "版本隔离：面向全球用户的英文及多语言独立站点，与国内版天工（tiangong.cn）账号互不互通。",
+        "邀请奖励：登录后点击 Invite Friends / Earn Points 复制专属链接，好友通过链接完成注册并使用后，常规活动可获约 500 积分用于抵扣深度研究与生成任务。"
+      ],
+      "createdAt": "2026-12-31"
+    },
     {
       "id": "anyrouter",
       "categoryId": "ai-relay",
