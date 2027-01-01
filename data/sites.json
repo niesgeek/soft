@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "settings": {
     "siteName": "软匣网站库",
     "siteSubtitle": "AI Agent、AI 中转站、技术论坛、免费域名、VPS 与站长常用导航索引",
-    "announcement": "已新增「AI Agent」分类（当前公开 9 个含专属邀请福利的国内外智能体），并整合 11 个 AI 中转站、9 个技术交流论坛、6 个免费域名与 2 个常用入口；标注「需捐赠」的论坛欢迎提交闲置邀请码。",
+    "announcement": "已新增「AI Agent」分类（当前公开 9 个含专属邀请福利的国内外智能体），并整合 11 个 AI 中转站、9 个技术交流论坛、7 个免费域名与 2 个常用入口；标注「需捐赠」的论坛欢迎提交闲置邀请码。",
     "showAnnouncement": true,
     "showCompareTable": true,
     "showFaq": true,
@@ -1990,6 +1990,42 @@
       "rules": [],
       "createdAt": "2026-12-21",
       "icon": "https://a.favicon.im/furrydns.com"
+    },
+    {
+      "id": "wwxx-uk",
+      "categoryId": "free-domain",
+      "name": "wwxx.uk",
+      "domain": "dns.wwxx.uk",
+      "avatar": "W",
+      "icon": "https://a.favicon.im/dns.wwxx.uk",
+      "pricingType": "free",
+      "badge": "PSL公益域名",
+      "featured": true,
+      "sortOrder": 7,
+      "status": "active",
+      "visible": true,
+      "allowDonation": false,
+      "summary": "已加入公共后缀列表（PSL）的长期公益免费二级域名平台，提供 .wwxx.uk、.kk5.uk、.kk0.uk、.k5k.uk、.xmx.lat、.baba.lat 后缀，支持全类型记录、自定义 NS 委派与全区 DNSSEC。",
+      "url": "https://dns.wwxx.uk/?ref=wj4nj9yc",
+      "ctaText": "免费申请域名",
+      "welfare": "公益免费长期使用（无需绑卡）；支持每日签到攒积分与好友邀请返积分，普通前缀需 3 字符及以上，高危或活动特殊前缀走人工审核。",
+      "quotaSummary": "已入 PSL · 6 大免费公益后缀 · 支持自定义 NS 与 DNSSEC · 签到/邀友攒积分",
+      "quotaNote": "严禁钓鱼与仿冒站点，变更解析及在线内容会持续巡检以保持域名信誉洁净。",
+      "promoCode": "wj4nj9yc",
+      "requireKyc": false,
+      "registrationMode": "开放注册 · 签到与邀请积分",
+      "models": [],
+      "tags": [
+        ".wwxx.uk/.kk5.uk/.xmx.lat",
+        "已入PSL",
+        "自定义NS/DNSSEC"
+      ],
+      "rulesTitle": "使用说明",
+      "rules": [
+        "支持 A / AAAA / CNAME / ALIAS / TXT / MX 记录、NS 外部委派（可托管 Cloudflare）及全区 DNSSEC 签名。",
+        "常规申请需 3 字符及以上前缀；日常签到（Check in）与好友邀请可获取积分用于解锁更多权益或短前缀。"
+      ],
+      "createdAt": "2027-01-01"
     },
     {
       "id": "niepan-blog",
